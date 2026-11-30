@@ -19,16 +19,36 @@ MonoBehaviour:
   _rarityConfigs:
   - Type: 0
     DropChance: 70
+    LuckImpact: 0
     MinCredits: 100
     MaxCredits: 200
     UpgradesCount: 1
   - Type: 1
     DropChance: 10
+    LuckImpact: 0
     MinCredits: 300
     MaxCredits: 500
     UpgradesCount: 3
   - Type: 2
     DropChance: 1
+    LuckImpact: 0
     MinCredits: 500
     MaxCredits: 1000
     UpgradesCount: 5
+  _frames:
+  - {fileID: -1527543183, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -1428025822, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 774067907, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -901055184, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -91562631, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -979121253, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 740885852, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -1074056625, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 136271848, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 1600589516, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 1487501482, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: 1774302636, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -1529236313, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -731237924, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -1409942707, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}
+  - {fileID: -718063035, guid: d58f7579d4df2944183ff6caf1f63713, type: 3}

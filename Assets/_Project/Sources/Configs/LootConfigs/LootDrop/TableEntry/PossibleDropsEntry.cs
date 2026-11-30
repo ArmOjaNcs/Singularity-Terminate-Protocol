@@ -1,4 +1,3 @@
-
 using LootConfigs;
 
 [System.Serializable]
