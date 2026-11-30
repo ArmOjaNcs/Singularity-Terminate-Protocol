@@ -11,6 +11,14 @@ public class LevelBar : MonoBehaviour
 
     private CompositeDisposable _disposables = new CompositeDisposable();
 
+    private void Awake()
+    {
+        GetComponent<Slider>().onValueChanged.AddListener(val =>
+        {
+            Debug.Log($"Slider изменен на {val}\n{System.Environment.StackTrace}", this);
+        });
+    }
+
     private void OnDestroy()
     {
         _disposables.Dispose();

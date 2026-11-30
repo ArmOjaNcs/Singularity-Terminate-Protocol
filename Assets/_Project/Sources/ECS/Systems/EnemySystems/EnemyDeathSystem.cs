@@ -1,7 +1,6 @@
 using ECS.CommonComponents;
 using ECS.EnemyComponents;
 using ECS.ViewComponents;
-using ECS.WeaponComponents;
 using Gameplay;
 using Gameplay.View;
 using Scellecs.Morpeh;
@@ -14,7 +13,6 @@ namespace ECS.EnemySystems
 
         private Filter _filter;
 
-        private Stash<WeaponComponent> _weaponStash;
         private Stash<DeathComponent> _deathStash;
         private Stash<AnimatedCreatureComponent> _animatedCreatureStash;
         private Stash<ViewComponent> _viewStash;
@@ -33,7 +31,6 @@ namespace ECS.EnemySystems
 
             _deathStash = World.GetStash<DeathComponent>();
             _animatedCreatureStash = World.GetStash<AnimatedCreatureComponent>();
-            _weaponStash = World.GetStash<WeaponComponent>();
             _viewStash = World.GetStash<ViewComponent>();
             _lootSpawnStash = World.GetStash<AddLootDropEvent>();
             _positionStash = World.GetStash<PositionComponent>();
@@ -62,6 +59,7 @@ namespace ECS.EnemySystems
                 view.OnDeathPerformed += OnDeathPerformed;
 
                 view.SetDeath();
+                SpawnLoot(entity);
             }
         }
 
@@ -87,7 +85,6 @@ namespace ECS.EnemySystems
             }
 
             AddKilledStatistics(entity);
-            SpawnLoot(entity);
             CommonFunctions.CreateCleanupRequest(World, entity);
         }
 

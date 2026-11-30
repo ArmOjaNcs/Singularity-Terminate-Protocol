@@ -1,9 +1,11 @@
+using System;
 using DG.Tweening;
 using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ViewComponents;
 using Gameplay.Items;
 using Gameplay.View;
+using LootConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
 
@@ -17,6 +19,7 @@ public sealed class ItemPickupSystem : ISystem
     private Stash<PlayerViewComponent> _playerViewStash;
 
     private Stash<AddExperienceEvent> _addXpStash;
+    private Stash<ChestPickupEvent> _chestPickupStash;
     private LootFactory _lootFactory;
 
     public ItemPickupSystem(LootFactory lootFactory)
@@ -31,6 +34,7 @@ public sealed class ItemPickupSystem : ISystem
         _itemPickupStash = World.GetStash<ItemPickupComponent>();
         _pickupEventStash = World.GetStash<ItemPickupEvent>();
         _addXpStash = World.GetStash<AddExperienceEvent>();
+        _chestPickupStash = World.GetStash<ChestPickupEvent>();
         _playerViewStash = World.GetStash<PlayerViewComponent>();
         _itemViewStash = World.GetStash<ItemViewComponent>();
 
@@ -57,7 +61,7 @@ public sealed class ItemPickupSystem : ISystem
 
             item.IsPickedUp = true;
 
-            AnimatePickup(itemEntity, looter);
+            AnimatePickup(itemEntity, looter, item.Config);
         }
     }
 
@@ -65,15 +69,14 @@ public sealed class ItemPickupSystem : ISystem
     {
     }
 
-    private void AnimatePickup(Entity item, Entity looter)
+    private void AnimatePickup(Entity itemEntity, Entity looter, LootDropItem item)
     {
-        if (_playerViewStash.Has(looter) == false || World.IsDisposed(item))
+        if (_playerViewStash.Has(looter) == false || World.IsDisposed(itemEntity))
             return;
 
-        int xpAmount = _addXpStash.Has(item) ? _addXpStash.Get(item).Amount : 0;
         Transform targetTransform = _playerViewStash.Get(looter).View.transform;
         Vector3 targetPosition = targetTransform.position;
-        EntityView view = _itemViewStash.Get(item).View;
+        EntityView view = _itemViewStash.Get(itemEntity).View;
         Transform itemTransform = view.transform;
         Vector3 itemPosition = itemTransform.position;
         Vector3 bounceDirection = targetTransform.right;
@@ -104,24 +107,47 @@ public sealed class ItemPickupSystem : ISystem
                     .SetTarget(itemTransform)
                     .SetEase(Ease.InQuad);
 
-                flyTween.OnComplete(() =>
+                _ = flyTween.OnComplete(() =>
                 {
                     if (itemTransform != null)
                         _lootFactory.Release(view);
 
-                    if (World.IsDisposed(looter) == false && xpAmount > 0)
+                    if (World.IsDisposed(looter) == false)
                     {
-                        Entity xpEventEntity = World.CreateEntity();
-
-                        _addXpStash.Set(xpEventEntity, new AddExperienceEvent
+                        if (item.Type == ItemTypes.ExperienceGem)
                         {
-                            LooterEntity = looter,
-                            Amount = xpAmount,
-                        });
+                            int xpAmount = _addXpStash.Has(itemEntity) ? _addXpStash.Get(itemEntity).Amount : 0;
+
+                            if (xpAmount > 0)
+                            {
+                                Entity xpEventEntity = World.CreateEntity();
+
+                                _addXpStash.Set(xpEventEntity, new AddExperienceEvent
+                                {
+                                    LooterEntity = looter,
+                                    Amount = xpAmount,
+                                });
+                            }
+                            else
+                            {
+                                throw new ArgumentNullException($"Не указано кол-во опыта для {itemEntity}");
+                            }
+                        }
+
+                        if (item.Type == ItemTypes.LootChest)
+                        {
+                            Entity chestPickupEntity = World.CreateEntity();
+
+                            _chestPickupStash.Set(chestPickupEntity, new ChestPickupEvent
+                            {
+                                Owner = looter,
+                                Config = item as LootChestDropItem,
+                            });
+                        }
                     }
 
-                    if (World.IsDisposed(item) == false)
-                        World.RemoveEntity(item);
+                    if (World.IsDisposed(itemEntity) == false)
+                        World.RemoveEntity(itemEntity);
                 });
             });
     }

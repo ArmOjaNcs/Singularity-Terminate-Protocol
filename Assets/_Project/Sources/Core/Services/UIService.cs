@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using ECS.PlayerComponents;
+using LootConfigs;
 using UI;
 using UnityEngine;
 using Zenject;
@@ -9,23 +11,33 @@ namespace Core.Services
     public class UIService
     {
         private readonly Dictionary<Component, GameObject> _cachedWindows = new ();
-
+        private readonly ChestScreen _chestScreenPrefab;
+        private readonly Transform _chestScreenContainer;
         private DiContainer _container;
         private LevelUpScreen _levelUpScreenPrefab;
         private Transform _levelUpContainer;
         private LevelUpScreen _levelUpScreen;
+        private ChestScreen _chestScreen;
 
         public UIService(
-            Transform levelUpContainer,
             LevelUpScreen levelUpScreenPrefab,
+            Transform levelUpContainer,
+            ChestScreen chestScreenPrefab,
+            Transform chestScreenContainer,
             DiContainer container)
         {
             _levelUpScreenPrefab = levelUpScreenPrefab;
             _levelUpContainer = levelUpContainer;
+
+            _chestScreenContainer = chestScreenContainer;
+            _chestScreenPrefab = chestScreenPrefab;
+
             _container = container;
         }
 
         public bool IsLevelUpScreenOpen { get; private set; }
+
+        public bool IsChestScreenOpen { get; private set; }
 
         public void ShowLevelUpScreen(PlayerInventoryComponent inventoryComponent, bool isLuckyStrike)
         {
@@ -45,6 +57,26 @@ namespace Core.Services
         {
             IsLevelUpScreenOpen = false;
             _levelUpScreen.Close();
+        }
+
+        public void ShowChestScreen(float luck, LootChestDropItem config)
+        {
+            if (_chestScreen == null)
+            {
+                GameObject chestScreen = GetOrCreateWindow(_chestScreenPrefab, _chestScreenContainer);
+
+                _chestScreen = chestScreen.GetComponent<ChestScreen>();
+            }
+
+            _chestScreen.Setup(luck, config);
+
+            IsLevelUpScreenOpen = true;
+        }
+
+        public void HideChestScreen()
+        {
+            IsChestScreenOpen = false;
+            _chestScreen.Close();
         }
 
         private GameObject GetOrCreateWindow(UIScreen prefab, Transform container)

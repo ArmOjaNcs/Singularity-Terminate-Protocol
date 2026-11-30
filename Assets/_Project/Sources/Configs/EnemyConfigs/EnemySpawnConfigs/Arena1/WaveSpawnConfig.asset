@@ -14,10 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Waves:
   - StartTime: 0
-    Enemies:
-    - EnemyType: 2
-      Count: 5
-      SpawnTime: 10
+    Enemies: []
   MinSpawnDistance: 8
   MaxSpawnDistance: 12
   PositionAttempts: 20

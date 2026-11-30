@@ -66,6 +66,9 @@ namespace ECS.DamageableItemSystems
 
             foreach (var item in _itemConfigs.Values)
             {
+                if (item.SpawnInterval == 0)
+                    return;
+
                 if (_elapsedTime >= item.SpawnInterval)
                 {
                     if (TryFindSpawnPosition(playerPosition, item, out Vector3 spawnPosition))

@@ -54,6 +54,7 @@ public sealed class DamageableDestroySystem : ISystem
             view.OnDeathPerformed += OnDeathPerformed;
 
             view.SetDeath();
+            SpawnLoot(entity);
         }
     }
 
@@ -78,7 +79,6 @@ public sealed class DamageableDestroySystem : ISystem
                 viewComponent.View.SetActive(false);
         }
 
-        SpawnLoot(entity);
         CommonFunctions.CreateCleanupRequest(World, entity);
     }
 

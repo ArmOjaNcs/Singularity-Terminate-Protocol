@@ -9,6 +9,7 @@ public sealed class ItemScanSystem : ISystem
 
     private Stash<PositionComponent> _positionStash;
     private Stash<LooterComponent> _looterStash;
+    private Stash<ItemPickupComponent> _pickupStash;
     private Stash<ItemPickupEvent> _pickupEventStash;
 
     public World World { get; set; }
@@ -17,6 +18,7 @@ public sealed class ItemScanSystem : ISystem
     {
         _positionStash = World.GetStash<PositionComponent>();
         _looterStash = World.GetStash<LooterComponent>();
+        _pickupStash = World.GetStash<ItemPickupComponent>();
         _pickupEventStash = World.GetStash<ItemPickupEvent>();
 
         _looterFilter = World.Filter
@@ -42,12 +44,14 @@ public sealed class ItemScanSystem : ISystem
             foreach (var itemEntity in _itemFilter)
             {
                 Vector3 itemPos = _positionStash.Get(itemEntity).Position;
+                ItemTypes itemType = _pickupStash.Get(itemEntity).Config.Type;
 
                 if ((itemPos - looterPos).sqrMagnitude <= sqrRadius)
                 {
                     _pickupEventStash.Set(itemEntity, new ItemPickupEvent
                     {
                         LooterEntity = looterEntity,
+                        ItemType = itemType,
                     });
                 }
             }

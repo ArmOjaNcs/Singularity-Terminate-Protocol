@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Core.Game;
+using DG.Tweening;
 using ECS.CommonComponents;
 using ECS.PlayerSystems;
 using ECS.ViewComponents;
 using Gameplay.View;
 using LootConfigs;
 using Scellecs.Morpeh;
-using UnityEditor;
 using UnityEngine;
 
 namespace Gameplay.Items
@@ -20,7 +20,6 @@ namespace Gameplay.Items
         private readonly Transform _container;
 
         private readonly Stash<ItemPickupComponent> _itemStash;
-
         private readonly Stash<PositionComponent> _positionStash;
         private readonly Stash<ItemViewComponent> _viewStash;
 
@@ -51,46 +50,35 @@ namespace Gameplay.Items
             InitializeConfigs();
         }
 
-        public EntityView Create(CreatureType enemyType, Vector3 position)
+        public void Create(CreatureType enemyType, Vector3 position)
         {
-            Entity entity = _world.CreateEntity();
-
             var lootList = _dropDatabase.GetLootForEnemy(enemyType);
 
             if (lootList == null)
             {
                 Debug.Log($"Не указаны предметы дропа с врага {enemyType}");
-                return null;
+                return;
             }
 
             foreach (PossibleDropsEntry loot in lootList)
             {
+                if (loot.DropChance == 0)
+                    continue;
+
+                if (loot.DropChance == 100)
+                {
+                    CreateItem(loot, position);
+                    continue;
+                }
+
                 float randomRoll = UnityEngine.Random.Range(0f, 100f);
 
                 if (randomRoll < loot.DropChance)
                 {
-                    LootDropItem item = loot.Item;
-
-                    _itemStash.Set(entity, new ItemPickupComponent
-                    {
-                        Id = item.Id,
-                        Type = item.Type,
-                    });
-
-                    _positionStash.Set(entity, new PositionComponent { Position = position });
-
-                    EntityView itemObject = GetItem(item.Prefab, position);
-
-                    _viewStash.Set(entity, new ItemViewComponent { View = itemObject });
-
-                    if (item is LootExpDropItem expItem)
-                        _addExperienceEvent.Set(entity, new AddExperienceEvent { Amount = expItem.AddExpAmount });
-
-                    return itemObject;
+                    CreateItem(loot, position);
+                    return;
                 }
             }
-
-            return null;
         }
 
         public void Release(EntityView view)
@@ -99,6 +87,53 @@ namespace Gameplay.Items
 
             if (_poolMap.TryGetValue(cleanName, out var pool))
                 pool.Release(view);
+        }
+
+        private void CreateItem(PossibleDropsEntry loot, Vector3 position)
+        {
+            Entity entity = _world.CreateEntity();
+            LootDropItem item = loot.Item;
+
+            _itemStash.Set(entity, new ItemPickupComponent
+            {
+                Config = item,
+            });
+
+            _positionStash.Set(entity, new PositionComponent { Position = position });
+
+            EntityView itemObject = GetItem(item.Prefab, position);
+
+            _viewStash.Set(entity, new ItemViewComponent { View = itemObject });
+
+            if (item is LootExpDropItem expItem)
+                _addExperienceEvent.Set(entity, new AddExperienceEvent { Amount = expItem.AddExpAmount });
+
+            AnimateDrop(itemObject.transform);
+        }
+
+        private void AnimateDrop(Transform transform)
+        {
+            float jumpPower = 1.2f;
+            int numJumps = 1;
+            float duration = 0.2f;
+
+            float minRadius = 0.4f;
+            float maxRadius = 0.8f;
+
+            Vector3 startPosition = transform.position;
+            Vector3 targetScale = transform.localScale;
+
+            Vector2 randomDir = UnityEngine.Random.insideUnitCircle.normalized;
+            float randomDist = UnityEngine.Random.Range(minRadius, maxRadius);
+            Vector2 offset = randomDir * randomDist;
+            Vector3 targetPos = startPosition + new Vector3(offset.x, offset.y, 0);
+
+            transform.localScale = Vector3.zero;
+
+            Sequence jumpSequence = DOTween.Sequence();
+
+            jumpSequence.Append(transform.DOJump(targetPos, jumpPower, numJumps, duration).SetEase(Ease.OutQuad));
+            jumpSequence.Join(transform.DOScale(targetScale, duration * 0.4f).SetEase(Ease.OutBack));
         }
 
         private void InitializeConfigs()

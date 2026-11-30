@@ -4,7 +4,6 @@ using ECS.CommonComponents;
 using EnemyConfigs;
 using Gameplay.Navigation;
 using PlayerConfigs;
-using ProjectileConfigs;
 using UnityEngine;
 using Zenject;
 

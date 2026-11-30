@@ -1,4 +1,3 @@
-using DamageableConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
 

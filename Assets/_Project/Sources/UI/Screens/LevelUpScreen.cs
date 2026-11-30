@@ -10,11 +10,10 @@ namespace UI
     public class LevelUpScreen : UIScreen
     {
         [Inject] private UpgradeGenerator _generator;
-        [Inject] private DiContainer _container;
 
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private Transform _cardsContainer;
-        [SerializeField] private UpgradeItem _upgradeItem;
+        [SerializeField] private List<UpgradeItem> _upgradeItems;
         [SerializeField] private GameObject _luckInformationItem;
 
         [Header("Настройки анимации")]
@@ -26,7 +25,6 @@ namespace UI
         private Vector2 _centerPosition = Vector2.zero;
         private Tween _activeTween;
 
-        private Dictionary<UpgradeItem, UpgradeState> _items = new Dictionary<UpgradeItem, UpgradeState>();
         private PlayerInventoryComponent _inventory;
         private bool _isLuckyStrike;
 
@@ -60,35 +58,23 @@ namespace UI
 
             var states = _generator.GenerateSelection(_inventory, _isLuckyStrike);
 
-            foreach (var state in states)
+            for (int i = 0; i < states.Count; i++)
             {
-                var card = _container.InstantiatePrefabForComponent<UpgradeItem>(_upgradeItem, _cardsContainer);
+                var card = _upgradeItems[i];
 
-                _items.Add(card, state);
-                card.Setup(state);
+                card.Setup(states[i]);
+                card.gameObject.SetActive(true);
             }
 
-            if (_isLuckyStrike)
-            {
-                _luckInformationItem.SetActive(false);
-            }
-            else
-            {
-                _luckInformationItem.SetActive(true);
-                _luckInformationItem.transform.SetAsLastSibling();
-            }
+            _luckInformationItem.SetActive(_isLuckyStrike == false);
         }
 
         private void ClearScreen()
         {
-            _items.Clear();
             _luckInformationItem.SetActive(false);
 
-            foreach (Transform child in _cardsContainer)
-            {
-                if (child.GetComponent<UpgradeItem>())
-                    Destroy(child.gameObject);
-            }
+            foreach (UpgradeItem card in _upgradeItems)
+                card.gameObject.SetActive(false);
         }
 
         private void PerformSetupAnimation()
@@ -113,10 +99,13 @@ namespace UI
         {
             float currentDelay = 0f;
 
-            foreach (var item in _items)
+            foreach (var item in _upgradeItems)
             {
-                item.Key.Animate(currentDelay);
-                currentDelay += _delayBetweenCards;
+                if (item.gameObject.activeSelf == true)
+                {
+                    item.Animate(currentDelay);
+                    currentDelay += _delayBetweenCards;
+                }
             }
 
             _luckInformationItem.transform.localScale = Vector3.one * _scaleFactor;

@@ -28,7 +28,7 @@ MonoBehaviour:
     CapsuleOrientation: 0
   Type: 17
   Health: 40
-  SpawnInterval: 10
+  SpawnInterval: 0
   SpawnDistance: 12
   Prefab: {fileID: 7579237171823753289, guid: 18153ab5f28307046ae7c127b60e734f, type: 3}
   PoolCapacity: 3

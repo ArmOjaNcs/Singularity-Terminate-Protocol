@@ -25,7 +25,6 @@ namespace Gameplay.Player
         private readonly Stash<PlayerStatsComponent> _playerStatsStash;
         private readonly Stash<PlayerInputComponent> _inputStash;
         private readonly Stash<PlayerExperienceComponent> _xpStash;
-        private readonly Stash<AddExperienceEvent> _addXpStash;
         private readonly Stash<LooterComponent> _looterStash;
         private readonly Stash<PlayerInventoryComponent> _inventoryStash;
 
@@ -51,7 +50,6 @@ namespace Gameplay.Player
             _playerStatsStash = world.GetStash<PlayerStatsComponent>();
             _inputStash = world.GetStash<PlayerInputComponent>();
             _xpStash = world.GetStash<PlayerExperienceComponent>();
-            _addXpStash = world.GetStash<AddExperienceEvent>();
             _looterStash = world.GetStash<LooterComponent>();
 
             _viewStash = world.GetStash<ViewComponent>();
@@ -111,11 +109,6 @@ namespace Gameplay.Player
                 NextLevelXP = new ReactiveProperty<int>(
                     InitialFirstLevelUpXP),
                 CurrentLevel = new ReactiveProperty<int>(1),
-            });
-
-            _addXpStash.Set(entity, new AddExperienceEvent
-            {
-                Amount = 0,
             });
 
             _looterStash.Set(entity, new LooterComponent

@@ -77,7 +77,7 @@ namespace Core.Game
         private LevelBar _levelBar;
         private EquipPanel _equipPanel;
         private TimerPanel _timerPanel;
-        private Vector3 _enemySpawnPoint;
+        private AddChestDebugButton _addChestDebugButton;
         private UIService _uiService;
 
         [Inject]
@@ -104,7 +104,7 @@ namespace Core.Game
             LevelBar levelBar,
             EquipPanel equipPanel,
             TimerPanel timerPanel,
-            Vector3 enemySpawnPoint,
+            AddChestDebugButton addChestDebugButton,
             UIService uiService,
             BattleStatistics battleStatistics,
             [Inject(Id = "MaxBattleTime")]
@@ -134,7 +134,8 @@ namespace Core.Game
             _equipPanel = equipPanel;
             _timerPanel = timerPanel;
 
-            _enemySpawnPoint = enemySpawnPoint;
+            _addChestDebugButton = addChestDebugButton;
+
             _uiService = uiService;
             _battleStatistics = battleStatistics;
 
@@ -293,8 +294,10 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ItemScanSystem());
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
 
-            _gameplaySystems.AddSystem(new PlayerExperienceSystem());
+            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
             _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
+
+            _gameplaySystems.AddSystem(new PlayerExperienceSystem());
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
         }
 
@@ -340,6 +343,13 @@ namespace Core.Game
 
                 _equipPanel.Setup(inventoryComponent);
             }
+
+            SetDebugUI();
+        }
+
+        private void SetDebugUI()
+        {
+            _addChestDebugButton.Setup(_lootFactory);
         }
 
         private void SetCamera(Transform playerTransform)

@@ -19,4 +19,5 @@ public enum CreatureType
     Boss = 16,
     EnergyPylon = 17,
     Dummy = 18,
+    DropDebugEnemy = 19,
 }
