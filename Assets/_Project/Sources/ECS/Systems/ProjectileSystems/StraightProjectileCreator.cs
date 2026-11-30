@@ -59,7 +59,6 @@ namespace ECS.ProjectileSystems
 
             baseDirection.Normalize();
 
-            float spreadAngle = attack.Pattern.SpreadAngle;
             int projectileCount = projectiles.Length;
 
             for (int i = 0; i < projectileCount; i++)
@@ -72,10 +71,7 @@ namespace ECS.ProjectileSystems
                     continue;
                 }
 
-                float angle = GetSpreadAngle(
-                    i,
-                    projectileCount,
-                    spreadAngle);
+                float angle = GetSpreadAngle(attack.Pattern, i, projectileCount);
 
                 Vector3 direction = RotateDirection(baseDirection, angle);
                 Launch(projectile, direction);
@@ -92,15 +88,17 @@ namespace ECS.ProjectileSystems
             });
         }
 
-        private float GetSpreadAngle(
+        internal static float GetSpreadAngle(
+            in AttackPatternComponent pattern,
             int projectileIndex,
-            int projectileCount,
-            float spreadAngle)
+            int projectileCount)
         {
+            float halfAngle = pattern.SpreadAngle * 0.5f;
+            if (pattern.RandomSpread && halfAngle > 0f)
+                return Random.Range(-halfAngle, halfAngle);
+
             if (projectileCount <= 1)
                 return 0f;
-
-            float halfAngle = spreadAngle * 0.5f;
 
             float normalizedIndex =
                 projectileIndex / (float)(projectileCount - 1);
@@ -108,7 +106,7 @@ namespace ECS.ProjectileSystems
             return Mathf.Lerp(-halfAngle, halfAngle, normalizedIndex);
         }
 
-        private Vector3 RotateDirection(Vector3 direction, float angle)
+        internal static Vector3 RotateDirection(Vector3 direction, float angle)
         {
             float radians = angle * Mathf.Deg2Rad;
 

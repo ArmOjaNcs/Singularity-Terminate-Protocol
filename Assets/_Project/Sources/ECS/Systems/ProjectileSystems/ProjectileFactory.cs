@@ -105,6 +105,7 @@ namespace ECS.ProjectileSystems
                 Direction = direction,
                 TargetTypes = attack.TargetTypes,
                 HitInterval = attack.HitInterval,
+                EmpWaveRadius = attack.EmpWaveRadius,
                 HitPolicy = attack.HitPolicy,
                 CollisionEnabled = true,
                 CleanupRequested = false,
@@ -122,8 +123,6 @@ namespace ECS.ProjectileSystems
                 CapsuleOrientation = colliderConfig.CapsuleOrientation
             };
             ColliderComponent scaledCollider = ColliderScaler.Scale(collider, attack.ProjectileScale);
-            if (weaponComponent.Type == WeaponType.ElectricTurret && collider.Type == ColliderType.Sector)
-                scaledCollider.Size = collider.Size;
 
             return Create(data, spawnPosition, scaledCollider, attack.ProjectileScale, definition.Views);
         }

@@ -133,7 +133,7 @@ namespace Gameplay.WeaponTesting
                 return;
             SpawnDummyGroup();
 
-            WeaponFactory factory = new WeaponFactory(_world);
+            WeaponFactory factory = new WeaponFactory(_world, _projectileDatabase);
             foreach (WeaponConfig config in _weaponConfigs ?? Array.Empty<WeaponConfig>())
             {
                 if (!factory.Create(config, _owner, out Entity weapon))
@@ -268,7 +268,7 @@ namespace Gameplay.WeaponTesting
                 GatheringRadius = _playerConfig.GatheringRadius
             });
 
-            new CreatureFactory(_world, new WeaponFactory(_world))
+            new CreatureFactory(_world, new WeaponFactory(_world, _projectileDatabase))
                 .CreateCommonComponents(_owner, _playerConfig, transform.position);
 
             _playerObject = Instantiate(_playerConfig.Prefab, transform.position, Quaternion.identity);
@@ -329,11 +329,12 @@ namespace Gameplay.WeaponTesting
             _testSystems.AddSystem(new BleedStatusSystem());
             _testSystems.AddSystem(new DamageOverTimeStatusSystem());
             _testSystems.AddSystem(new DamageSystem());
-            weaponCombat.AddHitEffects(_testSystems);
             _testSystems.AddSystem(new TraumaStatusSystem());
+            weaponCombat.AddHitEffects(_testSystems);
             _testSystems.AddSystem(new TwistStatusSystem());
             if (navigationGrid != null)
                 _testSystems.AddSystem(new KnockbackSystem(navigationGrid));
+            _testSystems.AddSystem(new UnitTimeScaleSystem());
 
             // Must run after DamageSystem and before the component events are consumed.
             _testSystems.AddSystem(new BattleStatisticsSystem(_statistics));
@@ -511,18 +512,34 @@ namespace Gameplay.WeaponTesting
                     $"Runtime weapon tuning — {selected.Config.Type}",
                     GUI.skin.box,
                     GUILayout.Width(380));
-                AttackComponent attack = _attackStash.Get(selected.Entity);
-                bool changed = DrawFields(
+                AttackComponent previousAttack = _attackStash.Get(selected.Entity);
+                AttackComponent attack = previousAttack;
+                bool geometryChanged = false;
+                if (DrawFields(
                     ref attack,
                     typeof(AttackComponent),
                     "Attack",
-                    $"Attack.{selected.Config.Type}");
-                if (changed) _attackStash.Set(selected.Entity, attack);
+                    $"Attack.{selected.Config.Type}"))
+                {
+                    geometryChanged = AttackGeometry.ApplyRuntimeTuning(ref attack, previousAttack);
+                    _attackStash.Set(selected.Entity, attack);
+                }
 
                 if (_swordAttackStash.Has(selected.Entity))
                 {
-                    SwordAttackComponent sword = _swordAttackStash.Get(selected.Entity);
-                    if (DrawFields(ref sword, typeof(SwordAttackComponent), "Sword", $"Sword.{selected.Config.Type}"))
+                    SwordAttackComponent previousSword = geometryChanged
+                        ? attack.Geometry.GetSwordAttack(attack)
+                        : _swordAttackStash.Get(selected.Entity);
+                    SwordAttackComponent sword = previousSword;
+                    bool swordChanged = DrawFields(
+                        ref sword, typeof(SwordAttackComponent), "Sword", $"Sword.{selected.Config.Type}");
+                    if (swordChanged)
+                    {
+                        _attackStash.Get(selected.Entity).Geometry.CaptureSwordTuning(
+                            attack.ScaleAttackGeometryWithProjectile, previousSword, sword);
+                    }
+
+                    if (geometryChanged || swordChanged)
                         _swordAttackStash.Set(selected.Entity, sword);
                 }
 

@@ -7,12 +7,15 @@ namespace Gameplay.Enemy
     {
         private bool _isAttack;
 
+        protected override bool UsesActionTime => _isAttack || base.UsesActionTime;
+
         public event Action<EnemyView> OnAttackPerformed;
         public event Action<EnemyView> OnAttackFinished;
 
         private void OnEnable()
         {
             _isAttack = false;
+            RefreshTimeScale();
         }
 
         public void SetAttack()
@@ -21,6 +24,7 @@ namespace Gameplay.Enemy
                 return;
 
             _isAttack = true;
+            RefreshTimeScale();
             Animator.SetTrigger("Attack");
             OnComplete = PerformAttack;
             StartViewRoutine("Attack", 0.5f);
@@ -32,6 +36,7 @@ namespace Gameplay.Enemy
                 return;
 
             _isAttack = false;
+            RefreshTimeScale();
             CancelViewRoutines();
             ResetAnimator();
         }
@@ -45,6 +50,7 @@ namespace Gameplay.Enemy
         protected override void OnRoutineEnd()
         {
             _isAttack = false;
+            RefreshTimeScale();
             OnAttackFinished?.Invoke(this);
         }
     }

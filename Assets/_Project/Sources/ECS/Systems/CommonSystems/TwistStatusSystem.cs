@@ -14,6 +14,7 @@ namespace ECS.CommonSystems
         private Stash<MovementLockComponent> _movementLockStash;
         private Filter _requestFilter;
         private Stash<TwistStatusRequest> _requestStash;
+        private UnitTime _unitTime;
 
         public World World { get; set; }
 
@@ -29,6 +30,7 @@ namespace ECS.CommonSystems
             _twistStash = World.GetStash<TwistStatusComponent>();
             _deathStash = World.GetStash<DeathComponent>();
             _movementLockStash = World.GetStash<MovementLockComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -55,10 +57,11 @@ namespace ECS.CommonSystems
                 if (_movementLockStash.Has(enemy))
                     continue;
 
+                float unitDeltaTime = _unitTime.GetActionDeltaTime(enemy, frameTime);
                 for (int i = status.Instances.Count - 1; i >= 0; i--)
                 {
                     TwistInstance instance = status.Instances[i];
-                    instance.RemainingDuration -= frameTime;
+                    instance.RemainingDuration -= unitDeltaTime;
 
                     if (instance.RemainingDuration <= 0f)
                     {
@@ -66,7 +69,7 @@ namespace ECS.CommonSystems
                         continue;
                     }
 
-                    instance.Elapsed += frameTime;
+                    instance.Elapsed += unitDeltaTime;
                     status.Instances[i] = instance;
 
                     float phase = instance.Elapsed *

@@ -20,6 +20,7 @@ namespace ECS.CommonSystems
         private Stash<PositionComponent> _positionStash;
         private Stash<KnockbackRequest> _knockbackRequestStash;
         private Stash<TraumaStatusComponent> _traumaStatusStash;
+        private Stash<UnitTimeScaleRequest> _timeRequestStash;
         private Stash<DamageOverTimeStatusComponent> _damageOverTimeStatusStash;
         private Stash<BurnStatusComponent> _burnStatusStash;
         private Stash<TwistStatusComponent> _twistStatusStash;
@@ -47,6 +48,7 @@ namespace ECS.CommonSystems
             _knockbackRequestStash =
                 World.GetStash<KnockbackRequest>();
             _traumaStatusStash = World.GetStash<TraumaStatusComponent>();
+            _timeRequestStash = World.GetStash<UnitTimeScaleRequest>();
             _damageOverTimeStatusStash = World.GetStash<DamageOverTimeStatusComponent>();
             _burnStatusStash = World.GetStash<BurnStatusComponent>();
             _twistStatusStash = World.GetStash<TwistStatusComponent>();
@@ -78,8 +80,13 @@ namespace ECS.CommonSystems
                 CreateKnockbackRequest(request, knockback);
 
             Entity target = request.Target;
-            bool canApplyStatus = request.AppliedDamage > 0f && _enemyTagStash.Has(target) && !_deathStash.Has(target);
-            if (!canApplyStatus)
+            if (target == default || World.IsDisposed(target) || !_enemyTagStash.Has(target) || _deathStash.Has(target))
+                return;
+
+            if (effects.TryGet<FrostEffectRuntime>(EffectType.Frost, out var frost))
+                ApplyFrost(target, weapon, frost);
+
+            if (!(request.AppliedDamage > 0f))
                 return;
 
             if (effects.TryGet<TraumaEffectRuntime>(EffectType.Trauma, out var trauma))
@@ -96,6 +103,23 @@ namespace ECS.CommonSystems
 
             if (effects.TryGet<TwistEffectRuntime>(EffectType.Twist, out var twist))
                 ApplyTwist(target, weapon, twist);
+        }
+
+        private void ApplyFrost(Entity target, Entity sourceWeapon, FrostEffectRuntime frost)
+        {
+            float slow = Mathf.Clamp(frost.SlowPercentPerStack, 0f, 100f);
+            if (!(slow > 0f) || !(frost.Duration > 0f))
+                return;
+
+            _timeRequestStash.Set(World.CreateEntity(), new UnitTimeScaleRequest
+            {
+                Target = target,
+                Source = sourceWeapon,
+                Scope = UnitTimeScope.WholeUnit,
+                Multiplier = 1f - slow / 100f,
+                MaxStacks = frost.MaxStacks,
+                Duration = frost.Duration
+            });
         }
 
         private void ApplyDamageOverTime(
@@ -315,6 +339,18 @@ namespace ECS.CommonSystems
                 status.Instances[index] = instance;
             else
                 status.Instances.Add(instance);
+
+            if (instance.MovementSlowPercent > 0f)
+            {
+                _timeRequestStash.Set(World.CreateEntity(), new UnitTimeScaleRequest
+                {
+                    Target = target,
+                    Source = sourceWeapon,
+                    Scope = UnitTimeScope.Movement,
+                    Multiplier = 1f - instance.MovementSlowPercent / 100f,
+                    Duration = instance.RemainingDuration
+                });
+            }
         }
 
         private void CreateKnockbackRequest(

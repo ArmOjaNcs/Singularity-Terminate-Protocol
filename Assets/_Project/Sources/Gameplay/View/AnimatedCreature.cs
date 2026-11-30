@@ -6,6 +6,11 @@ namespace Gameplay.View
     public class AnimatedCreature : AnimatedView
     {
         private bool _isDying;
+        private bool _isMoving;
+        private float _movementTimeScale = 1f;
+        private float _actionTimeScale = 1f;
+
+        protected virtual bool UsesActionTime => _isDying;
 
         public event Action<AnimatedCreature> OnDeathPerformed;
 
@@ -15,6 +20,7 @@ namespace Gameplay.View
         {
             CancelViewRoutines();
             Animator.Rebind();
+            ApplyAnimatorSpeed();
             Animator.Update(0f);
             ResetFacing();
         }
@@ -24,6 +30,8 @@ namespace Gameplay.View
             if (_isDying)
                 return;
 
+            _isMoving = value;
+            RefreshTimeScale();
             Animator.SetBool("IsMoving", value);
         }
 
@@ -33,6 +41,7 @@ namespace Gameplay.View
                 return;
 
             _isDying = true;
+            RefreshTimeScale();
             Animator.SetTrigger("Death");
             OnComplete = InvokeDeathEvent;
             StartViewRoutine("Death", 1);
@@ -43,6 +52,7 @@ namespace Gameplay.View
             if (_isDying)
                 return;
 
+            RefreshTimeScale();
             Animator.SetTrigger("Win");
             OnComplete = InvokeVictoryEvent;
             StartViewRoutine("Victory", 1);
@@ -51,6 +61,20 @@ namespace Gameplay.View
         public void ResetState()
         {
             _isDying = false;
+            _isMoving = false;
+            SetTimeScales(1f, 1f);
+        }
+
+        internal void SetTimeScales(float movement, float action)
+        {
+            _movementTimeScale = movement;
+            _actionTimeScale = action;
+            RefreshTimeScale();
+        }
+
+        protected void RefreshTimeScale()
+        {
+            SetTimeScale(_isMoving && !UsesActionTime ? _movementTimeScale : _actionTimeScale);
         }
 
         private void InvokeDeathEvent() => OnDeathPerformed?.Invoke(this);

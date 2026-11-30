@@ -9,6 +9,7 @@ namespace ECS.ProjectileComponents
         public Entity Weapon;
         public Vector3 Position;
         public float Damage;
+        public float? Radius;
         public AttackTargetType[] TargetTypes;
     }
 }

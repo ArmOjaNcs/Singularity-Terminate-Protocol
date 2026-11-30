@@ -23,7 +23,6 @@ namespace ECS.ProjectileSystems
         private readonly Stash<DamageableTag> _damageableStash;
         private readonly Stash<EnemyTag> _enemyStash;
         private readonly Stash<PlayerTag> _playerStash;
-        private readonly Stash<TargetComponent> _targetStash;
         private readonly Stash<PositionComponent> _positionStash;
         private readonly Stash<DeathComponent> _deathStash;
         private readonly Stash<ProjectileComponent> _projectileStash;
@@ -44,7 +43,6 @@ namespace ECS.ProjectileSystems
             _damageableStash = world.GetStash<DamageableTag>();
             _enemyStash = world.GetStash<EnemyTag>();
             _playerStash = world.GetStash<PlayerTag>();
-            _targetStash = world.GetStash<TargetComponent>();
             _positionStash = world.GetStash<PositionComponent>();
             _deathStash = world.GetStash<DeathComponent>();
             _projectileStash = world.GetStash<ProjectileComponent>();
@@ -57,80 +55,36 @@ namespace ECS.ProjectileSystems
         {
             if (_config == null ||
                 !_attackStash.Has(weapon) ||
-                !_targetStash.Has(weapon) ||
                 !_positionStash.Has(weapon))
             {
                 return;
             }
 
-            if (_config is ArmageddonProjectileConfig)
-            {
-                PrepareClusterRelease(weapon, projectiles);
-                return;
-            }
-
-            Entity target = _targetStash.Get(weapon).Target;
-            bool hasTarget = target != default &&
-                             _positionStash.Has(target) &&
-                             !_deathStash.Has(target);
             AttackComponent attack = _attackStash.Get(weapon);
-            Vector3 weaponPosition = _positionStash.Get(weapon).Position;
-            Vector3 targetDirection = hasTarget
-                ? _positionStash.Get(target).Position - weaponPosition
-                : Vector3.zero;
-            targetDirection.z = 0f;
-
-            float flightDistance = Mathf.Max(
-                0.1f,
-                attack.Trajectory.FlightDistance);
-
-            if (targetDirection.sqrMagnitude <= 0.0001f &&
-                projectiles != null && projectiles.Length > 0 &&
-                _projectileStash.Has(projectiles[0]))
-            {
-                targetDirection = _projectileStash.Get(projectiles[0]).Direction;
-                targetDirection.z = 0f;
-            }
-
-            if (targetDirection.sqrMagnitude <= 0.0001f)
-                return;
-
-            Vector3 aimDirection = targetDirection.normalized;
-            foreach (Entity projectileEntity in projectiles)
-            {
-                if (!_projectileStash.Has(projectileEntity) ||
-                    !_positionStash.Has(projectileEntity) ||
-                    !_hitBoxStash.Has(projectileEntity))
-                {
-                    continue;
-                }
-
-                Vector3 start = _positionStash.Get(projectileEntity).Position;
-                Vector3 landing = start + aimDirection * flightDistance;
-                Launch(projectileEntity, start, landing, _config.ArcOffset);
-            }
-        }
-
-        private void PrepareClusterRelease(Entity weapon, Entity[] projectiles)
-        {
-            AttackComponent attack = _attackStash.Get(weapon);
+            bool isCluster = _config is ArmageddonProjectileConfig;
             for (int i = 0; i < projectiles.Length; i++)
             {
                 Entity entity = projectiles[i];
-                float spread = (i - (projectiles.Length - 1) * 0.5f) * attack.Pattern.SpreadAngle;
+                float spread = isCluster
+                    ? (i - (projectiles.Length - 1) * 0.5f) * attack.Pattern.SpreadAngle
+                    : StraightProjectileCreator.GetSpreadAngle(attack.Pattern, i, projectiles.Length);
                 ref ProjectileComponent projectile = ref _projectileStash.Get(entity);
-                projectile.Direction = Quaternion.Euler(0f, 0f, spread) * projectile.Direction;
+                projectile.Direction = StraightProjectileCreator.RotateDirection(projectile.Direction, spread);
                 projectile.CollisionEnabled = false;
                 _flightStash.Set(entity, new GrenadeFlightComponent
                 {
-                    ClusterProjectileScale = attack.ProjectileScale,
+                    ClusterProjectileScale = isCluster ? attack.ProjectileScale : 0f,
+                    LaunchOffset = attack.DistanceFromSource,
+                    ForwardDistance = Mathf.Max(0.1f, attack.Trajectory.FlightDistance),
+                    ArcOffset = attack.Trajectory.GrenadeArcOffset ?? _config.ArcOffset,
+                    FixedArcLength = attack.Trajectory.FixedGrenadeArcLength,
                     IsAwaitingLaunch = true
                 });
                 _rotationStash.Set(entity, default);
             }
         }
 
-        internal bool TryLaunchClusterGrenade(Entity entity)
+        internal bool TryLaunchGrenade(Entity entity)
         {
             ProjectileComponent projectile = _projectileStash.Get(entity);
             Entity weapon = projectile.Weapon;
@@ -143,13 +97,21 @@ namespace ECS.ProjectileSystems
             }
 
             AttackComponent attack = _attackStash.Get(weapon);
-            List<Entity> visited = _sequenceStash.Get(weapon).VisitedTargets;
             Vector3 origin = _positionStash.Get(weapon).Position;
             origin.z = 0f;
-            Entity target = FindClusterTarget(origin, attack.TargetSearchRadius, projectile.TargetTypes, visited);
             Vector3 direction = projectile.Direction;
-            Vector3 landing = origin + direction *
-                (attack.DistanceFromSource + Mathf.Max(0.1f, attack.Trajectory.FlightDistance));
+            GrenadeFlightComponent queued = _flightStash.Get(entity);
+            if (_config is not ArmageddonProjectileConfig)
+            {
+                Vector3 start = origin + direction * queued.LaunchOffset;
+                Launch(entity, start, start + direction * queued.ForwardDistance, queued.ArcOffset,
+                    arcLength: queued.FixedArcLength);
+                return true;
+            }
+
+            List<Entity> visited = _sequenceStash.Get(weapon).VisitedTargets;
+            Entity target = FindClusterTarget(origin, attack.TargetSearchRadius, projectile.TargetTypes, visited);
+            Vector3 landing = origin + direction * (queued.LaunchOffset + queued.ForwardDistance);
 
             if (target != default)
             {
@@ -162,9 +124,8 @@ namespace ECS.ProjectileSystems
                     direction = aim.normalized;
             }
 
-            float scale = _flightStash.Get(entity).ClusterProjectileScale;
-            Launch(entity, origin + direction * attack.DistanceFromSource,
-                landing, _config.ArcOffset, scale);
+            Launch(entity, origin + direction * queued.LaunchOffset,
+                landing, queued.ArcOffset, queued.ClusterProjectileScale);
             return true;
         }
 
@@ -210,7 +171,8 @@ namespace ECS.ProjectileSystems
             Vector3 start,
             Vector3 landing,
             float arcOffset,
-            float clusterProjectileScale = 0f)
+            float clusterProjectileScale = 0f,
+            float? arcLength = null)
         {
             start.z = 0f;
             landing.z = 0f;
@@ -222,7 +184,8 @@ namespace ECS.ProjectileSystems
             if (lateral.y < 0f)
                 lateral = -lateral;
 
-            float duration = GetFlightDuration(distance, arcOffset, Mathf.Max(0.01f, projectile.Speed));
+            float length = arcLength ?? GrenadeFlightComponent.CalculateArcLength(distance, arcOffset);
+            float duration = Mathf.Max(0.05f, length / Mathf.Max(0.01f, projectile.Speed));
             projectile.Direction = direction;
             projectile.CollisionEnabled = false;
             projectile.RicochetChance = 0f;
@@ -253,26 +216,5 @@ namespace ECS.ProjectileSystems
             collider.Radius = Mathf.Max(0f, collider.Radius);
         }
 
-        private static float GetFlightDuration(
-            float forwardDistance,
-            float arcOffset,
-            float speed)
-        {
-            const int Samples = 24;
-            Vector2 previous = Vector2.zero;
-            float arcLength = 0f;
-
-            for (int i = 1; i <= Samples; i++)
-            {
-                float progress = i / (float)Samples;
-                Vector2 point = new Vector2(
-                    forwardDistance * progress,
-                    4f * progress * (1f - progress) * arcOffset);
-                arcLength += Vector2.Distance(previous, point);
-                previous = point;
-            }
-
-            return Mathf.Max(0.05f, arcLength / speed);
-        }
     }
 }

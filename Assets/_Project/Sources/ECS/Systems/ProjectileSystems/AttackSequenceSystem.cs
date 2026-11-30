@@ -3,7 +3,6 @@ using ECS.CommonComponents;
 using ECS.ProjectileComponents;
 using ECS.WeaponComponents;
 using Scellecs.Morpeh;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace ECS.ProjectileSystems
@@ -69,15 +68,8 @@ namespace ECS.ProjectileSystems
                 Entity pendingTarget;
 
                 AttackComponent attack = _attackStash.Get(weapon);
-                if (_weaponStash.Get(weapon).Type.UsesSwordAttack() &&
-                    attack.CompletionPolicy ==
-                        AttackCompletionPolicy.AfterTrajectories)
-                {
-                    UpdateSwordSeries(weapon, ref sequence);
-                    continue;
-                }
-
-                if (!sequence.IsActive ||
+                if (_weaponStash.Get(weapon).Type.UsesSwordAttack() ||
+                    !sequence.IsActive ||
                     attack.CompletionPolicy !=
                     AttackCompletionPolicy.AfterTrajectories)
                 {
@@ -119,59 +111,6 @@ namespace ECS.ProjectileSystems
             }
         }
 
-        private void UpdateSwordSeries(
-            Entity weapon,
-            ref AttackSequenceComponent sequence)
-        {
-            if (!sequence.IsActive ||
-                _attackStash.Get(weapon).CompletionPolicy !=
-                AttackCompletionPolicy.AfterTrajectories)
-            {
-                return;
-            }
-
-            ref ProjectileCreationComponent creation =
-                ref _creationStash.Get(weapon);
-            if (creation.IsWaitingForCycle)
-            {
-                return;
-            }
-
-            AttackComponent attack = _attackStash.Get(weapon);
-            if (!sequence.SwordMainSeriesFinished)
-            {
-                if (creation.RemainingCount > 0)
-                    return;
-
-                if (sequence.OutstandingProjectiles > 0)
-                    return;
-
-                sequence.SwordMainSeriesFinished = true;
-            }
-            else if (sequence.OutstandingProjectiles > 0)
-            {
-                return;
-            }
-
-            if (sequence.RicochetPending &&
-                sequence.RicochetsCount < attack.MaxRicochets &&
-                TryGetLivingPendingSwordRicochet(
-                    ref sequence,
-                    out SwordAttackCycleState swordRicochet))
-            {
-                sequence.SwordRicochetOrigin =
-                    swordRicochet.LastProjectileEndPosition;
-                sequence.SwordStartSector = swordRicochet.SwordFacingSector;
-                sequence.HasSwordStartSector = true;
-                BeginRicochetSequence(
-                    weapon,
-                    swordRicochet.PendingRicochetTarget);
-                return;
-            }
-
-            FinishSequence(weapon);
-        }
-
         private void ReportCompletedProjectiles()
         {
             foreach (Entity projectileEntity in _projectileFilter)
@@ -179,7 +118,15 @@ namespace ECS.ProjectileSystems
                 ref ProjectileComponent projectile =
                     ref _projectileStash.Get(projectileEntity);
                 if (projectile.AttackCompletionReported)
+                {
+                    if (projectile.WeaponType.UsesSwordAttack() &&
+                        !projectile.CleanupRequested && World.IsDisposed(projectile.Weapon))
+                    {
+                        _cleanup.Request(projectileEntity);
+                    }
+
                     continue;
+                }
 
                 bool trajectoryCompleted = false;
                 bool cleanupAfterCompletion = false;
@@ -187,7 +134,7 @@ namespace ECS.ProjectileSystems
                 {
                     SwordThrustComponent thrust =
                         _thrustStash.Get(projectileEntity);
-                    trajectoryCompleted = thrust.CurrentTime >= thrust.Duration;
+                    trajectoryCompleted = thrust.IsComplete;
                     cleanupAfterCompletion = true;
                 }
                 else if (_ripperTrajectoryStash.Has(projectileEntity))
@@ -209,28 +156,17 @@ namespace ECS.ProjectileSystems
                 if (!projectile.CleanupRequested && !trajectoryCompleted)
                     continue;
 
-                if (trajectoryCompleted &&
-                    projectile.WeaponType.UsesSwordAttack() &&
-                    _thrustStash.Has(projectileEntity) &&
-                    _positionStash.Has(projectileEntity) &&
-                    _sequenceStash.Has(projectile.Weapon) &&
-                    _attackStash.Has(projectile.Weapon))
-                {
-                    ref AttackSequenceComponent swordSequence =
-                        ref _sequenceStash.Get(projectile.Weapon);
-                    if (swordSequence.IsActive &&
-                        swordSequence.Id == projectile.SequenceId &&
-                        _attackStash.Get(projectile.Weapon).CompletionPolicy ==
-                            AttackCompletionPolicy.AfterTrajectories)
-                    {
-                        UpdateSwordCycleEndpoint(
-                            ref swordSequence,
-                            projectile,
-                            _positionStash.Get(projectileEntity).Position);
-                    }
-                }
-
                 projectile.AttackCompletionReported = true;
+                if (projectile.WeaponType.UsesSwordAttack())
+                {
+                    bool retained = trajectoryCompleted && !projectile.CleanupRequested &&
+                                    HasPendingSwordRicochet(projectileEntity, projectile);
+                    if (retained)
+                        projectile.CollisionEnabled = false;
+                    else if (cleanupAfterCompletion)
+                        _cleanup.Request(projectileEntity);
+                    continue;
+                }
                 if (_sequenceStash.Has(projectile.Weapon) &&
                     _attackStash.Has(projectile.Weapon))
                 {
@@ -251,31 +187,18 @@ namespace ECS.ProjectileSystems
             }
         }
 
-        private static void UpdateSwordCycleEndpoint(
-            ref AttackSequenceComponent sequence,
-            ProjectileComponent projectile,
-            Vector3 endPosition)
+        private bool HasPendingSwordRicochet(Entity entity, in ProjectileComponent projectile)
         {
-            if (sequence.SwordCycles == null)
-                return;
+            if (!_sequenceStash.Has(projectile.Weapon))
+                return false;
 
-            int stateIndex = sequence.SwordCycles.FindIndex(
-                state => state.SequenceId == projectile.SequenceId &&
-                         state.CycleIndex == projectile.CycleIndex);
-            if (stateIndex < 0)
-                return;
+            SwordAttackSeries series = _sequenceStash.Get(projectile.Weapon)
+                .FindSwordSeries(projectile.SequenceId);
+            if (series == null || projectile.CycleIndex >= series.Cycles.Count)
+                return false;
 
-            SwordAttackCycleState cycle = sequence.SwordCycles[stateIndex];
-            if (cycle.HasLastProjectileEndPosition &&
-                projectile.SwingIndex <= cycle.LastProjectileSwingIndex)
-            {
-                return;
-            }
-
-            cycle.LastProjectileSwingIndex = projectile.SwingIndex;
-            cycle.LastProjectileEndPosition = endPosition;
-            cycle.HasLastProjectileEndPosition = true;
-            sequence.SwordCycles[stateIndex] = cycle;
+            SwordAttackCycleState cycle = series.Cycles[projectile.CycleIndex];
+            return entity == cycle.Projectile && cycle.HasPendingRicochet;
         }
 
         private bool IsLivingTarget(Entity target)
@@ -290,7 +213,7 @@ namespace ECS.ProjectileSystems
             ref AttackSequenceComponent sequence,
             out Entity target)
         {
-            List<Entity> pendingTargets = sequence.PendingRicochetTargets;
+            var pendingTargets = sequence.PendingRicochetTargets;
             if (pendingTargets != null)
             {
                 for (int i = 0; i < pendingTargets.Count; i++)
@@ -314,58 +237,6 @@ namespace ECS.ProjectileSystems
             return false;
         }
 
-        private bool TryGetLivingPendingSwordRicochet(
-            ref AttackSequenceComponent sequence,
-            out SwordAttackCycleState swordRicochet)
-        {
-            List<SwordAttackCycleState> swordCycles = sequence.SwordCycles;
-            if (swordCycles != null)
-            {
-                for (int i = 0; i < swordCycles.Count; i++)
-                {
-                    SwordAttackCycleState cycle = swordCycles[i];
-                    if (!cycle.HasPendingRicochet)
-                        continue;
-
-                    if (!cycle.HasLastProjectileEndPosition ||
-                        !IsLivingTarget(cycle.PendingRicochetTarget))
-                    {
-                        cycle.HasPendingRicochet = false;
-                        cycle.PendingRicochetTarget = default;
-                        swordCycles[i] = cycle;
-                        continue;
-                    }
-
-                    Entity pendingTarget = cycle.PendingRicochetTarget;
-                    cycle.HasPendingRicochet = false;
-                    cycle.PendingRicochetTarget = default;
-                    swordCycles[i] = cycle;
-                    cycle.PendingRicochetTarget = pendingTarget;
-                    swordRicochet = cycle;
-                    sequence.RicochetPending =
-                        HasPendingSwordRicochet(swordCycles);
-                    return true;
-                }
-            }
-
-            sequence.RicochetPending =
-                swordCycles != null && HasPendingSwordRicochet(swordCycles);
-            swordRicochet = default;
-            return false;
-        }
-
-        private static bool HasPendingSwordRicochet(
-            List<SwordAttackCycleState> swordCycles)
-        {
-            for (int i = 0; i < swordCycles.Count; i++)
-            {
-                if (swordCycles[i].HasPendingRicochet)
-                    return true;
-            }
-
-            return false;
-        }
-
         private void BeginRicochetSequence(Entity weapon, Entity nextTarget)
         {
             ref AttackSequenceComponent sequence =
@@ -376,27 +247,16 @@ namespace ECS.ProjectileSystems
                 ref _attackStatusStash.Get(weapon);
             AttackComponent attack = _attackStash.Get(weapon);
             int oldSequenceId = sequence.Id;
-            bool isSword = _weaponStash.Get(weapon).Type.UsesSwordAttack();
+            WeaponType weaponType = _weaponStash.Get(weapon).Type;
 
             CancelProjectiles(weapon, oldSequenceId);
 
             sequence.Id++;
             sequence.RicochetsCount++;
             sequence.LockedTarget = nextTarget;
-            sequence.UsedSectorMask = 0;
-            sequence.AssignedSectorCycle = -1;
-            sequence.AssignedSectorIndex = -1;
-            sequence.AxeSweepClockwise = false;
-            sequence.HasAxeSweepDirection = false;
             sequence.RicochetPending = false;
             sequence.PendingTarget = default;
-            if (sequence.PendingRicochetTargets != null)
-            {
-                if (isSword)
-                    sequence.PendingRicochetTargets.Remove(nextTarget);
-                else
-                    sequence.PendingRicochetTargets.Clear();
-            }
+            sequence.PendingRicochetTargets?.Clear();
             sequence.ReleasesCreated = 0;
             sequence.OutstandingProjectiles = 0;
             if (sequence.VisitedTargets == null)
@@ -405,21 +265,10 @@ namespace ECS.ProjectileSystems
                 sequence.VisitedTargets.Add(nextTarget);
 
             creation.IsInitialized = true;
-            if (isSword)
-            {
-                sequence.SwordRicochetCycle = true;
-                sequence.RicochetPending = sequence.SwordCycles != null &&
-                    HasPendingSwordRicochet(sequence.SwordCycles);
-                creation.IsWaitingForCycle = true;
-                creation.IsComboRestart = true;
-                creation.ElapsedTime = 0f;
-                creation.RemainingCount = 0;
-            }
-            else
-            {
-                creation.RemainingCount = attack.CyclesPerAttack;
-                creation.ElapsedTime = attack.CycleInterval;
-            }
+            creation.RemainingCount = weaponType.UsesOrbitAttack()
+                ? Mathf.Min(attack.EffectiveCycles, 1)
+                : attack.EffectiveCycles;
+            creation.ElapsedTime = attack.CycleInterval;
             attackStatus.IsAttacking = true;
             attackStatus.CreationFinished = false;
 
@@ -433,13 +282,10 @@ namespace ECS.ProjectileSystems
                 ref _sequenceStash.Get(weapon);
 
             sequence.IsActive = false;
-            sequence.SwordRicochetCycle = false;
             sequence.RicochetPending = false;
             sequence.PendingTarget = default;
             if (sequence.PendingRicochetTargets != null)
                 sequence.PendingRicochetTargets.Clear();
-            if (sequence.SwordCycles != null)
-                sequence.SwordCycles.Clear();
             _creationStash.Get(weapon) = default;
             _attackStatusStash.Get(weapon).CreationFinished = true;
         }

@@ -5,6 +5,7 @@ using ECS.CommonComponents;
 using ECS.EffectComponents;
 using ECS.ProjectileComponents;
 using ECS.WeaponComponents;
+using ProjectileConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
 using WeaponConfigs;
@@ -14,6 +15,7 @@ namespace ECS.WeaponSystems
     public sealed class WeaponFactory
     {
         private readonly World _world;
+        private readonly ProjectileDatabase _projectileDatabase;
 
         private readonly Stash<WeaponTag> _weaponTagStash;
         private readonly Stash<WeaponComponent> _weaponStash;
@@ -25,9 +27,10 @@ namespace ECS.WeaponSystems
         private readonly Stash<WeaponEffectsComponent> _weaponEffectsStash;
         private readonly Stash<TurretDeploymentComponent> _turretDeploymentStash;
 
-        public WeaponFactory(World world)
+        public WeaponFactory(World world, ProjectileDatabase projectileDatabase = null)
         {
             _world = world;
+            _projectileDatabase = projectileDatabase;
 
             _weaponTagStash = world.GetStash<WeaponTag>();
             _weaponStash = world.GetStash<WeaponComponent>();
@@ -103,31 +106,27 @@ namespace ECS.WeaponSystems
                 AttackCooldown = attackConfig.AttackCooldown,
                 CurrentCooldown = attackConfig.AttackCooldown,
                 TargetSearchRadius = attackConfig.TargetSearchRadius,
-                DistanceFromSource = attackConfig.DistanceFromSource,
-                ProjectileScale = attackConfig.ProjectileScale,
+                Geometry = new AttackGeometry(config.Type, attackConfig,
+                    _projectileDatabase != null ? _projectileDatabase.Get(config.Type) : null),
                 ScaleAttackGeometryWithProjectile =
                     attackConfig.ScaleAttackGeometryWithProjectile,
                 Trajectory = new TrajectoryComponent
                 {
                     Duration = attackConfig.Trajectory.Duration,
-                    Revolutions = attackConfig.Trajectory.Revolutions,
-                    FlightDistance = attackConfig.Trajectory.FlightDistance,
                     FlightDistanceTolerance = attackConfig.Trajectory.FlightDistanceTolerance,
-                    ZigZagAmplitude = attackConfig.Trajectory.ZigZagAmplitude,
                     ZigZagFrequency = attackConfig.Trajectory.ZigZagFrequency,
-                    ShakeAmplitude = attackConfig.Trajectory.ShakeAmplitude,
                     ShakeFrequency = attackConfig.Trajectory.ShakeFrequency
                 },
                 Pattern = new AttackPatternComponent
                 {
                     SpreadAngle = attackConfig.Pattern.SpreadAngle,
+                    RandomSpread = attackConfig.Pattern.RandomSpread,
                     RandomDirectionFallback = attackConfig.Pattern.RandomDirectionFallback,
                     SelectTargetPerCycle = attackConfig.Pattern.SelectTargetPerCycle
                 },
                 HomingEnabled = attackConfig.HomingEnabled,
                 RicochetTargetSearchRadius = attackConfig.RicochetTargetSearchRadius,
                 ProjectileSpeed = attackConfig.ProjectileSpeed,
-                ProjectileLifetime = attackConfig.ProjectileLifetime,
                 RicochetChance = attackConfig.RicochetChance,
                 AllowRicochetRepeatTargets = attackConfig.AllowRicochetRepeatTargets,
                 TargetTypes = attackConfig.TargetType,
@@ -137,6 +136,7 @@ namespace ECS.WeaponSystems
                 CompletionPolicy = attackConfig.CompletionPolicy,
                 RicochetPolicy = attackConfig.RicochetPolicy
             });
+            AttackGeometry.Recalculate(ref _attackStash.Get(weapon));
 
             _weaponEffectsStash.Set(weapon, new WeaponEffectsComponent
             {
@@ -159,11 +159,8 @@ namespace ECS.WeaponSystems
 
             if (config.Type.UsesSwordAttack())
             {
-                _world.GetStash<SwordAttackComponent>().Set(weapon, new SwordAttackComponent
-                {
-                    ThrustDistance = attackConfig.ThrustDistance,
-                    ZigZagWidth = attackConfig.ZigZagWidth
-                });
+                ref AttackComponent attack = ref _attackStash.Get(weapon);
+                _world.GetStash<SwordAttackComponent>().Set(weapon, attack.Geometry.GetSwordAttack(attack));
             }
 
             if (config.Type == WeaponType.Volt)
@@ -184,13 +181,21 @@ namespace ECS.WeaponSystems
             AttackComponent attack = _attackStash.Get(deployment);
             WeaponEffectsComponent effects = _weaponEffectsStash.Get(deployment);
             attack.CurrentCooldown = 0f;
-            attack.Pattern.SpreadAngle = 0f;
+            // The deployment uses CyclesPerAttack as its active-turret limit.
+            attack.CyclesPerAttack = 1;
+            attack.MaxCyclesPerAttack = 1;
 
             if (weapon.Type == WeaponType.ElectricTurret)
             {
+                attack.ShotInterval = 0f;
+                attack.Pattern.RandomSpread = false;
                 attack.ProjectileSpeed = 0f;
                 attack.ProjectileLifetime = Mathf.Max(0.01f, attack.Trajectory.Duration);
                 attack.CompletionPolicy = AttackCompletionPolicy.AfterTrajectories;
+            }
+            else
+            {
+                attack.Pattern.SpreadAngle = 0f;
             }
 
             Entity entity = _world.CreateEntity();

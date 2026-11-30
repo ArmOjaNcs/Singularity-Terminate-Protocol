@@ -1,0 +1,479 @@
+fileFormatVersion: 2
+guid: 314a168da8d6780468304707ed1c8035
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 18.5567
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VoltBoltFlight_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c249993badeb7840800000000000000
+      internalID: 5223029512527758019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_01
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2218f7f8819be440800000000000000
+      internalID: 4966223031567913516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_02
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ce0d168e0dcb9140800000000000000
+      internalID: 4727597696118755016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_03
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f13cda01074040340800000000000000
+      internalID: 4828989579810685727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b51b9c56c0331d40800000000000000
+      internalID: 5553836393993278902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_05
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a09761f3344a8e40800000000000000
+      internalID: 5659410871628566689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_06
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1189ab522b8285f40800000000000000
+      internalID: 5717364472549120017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_07
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f762f7e96c4000e40800000000000000
+      internalID: 5620497586067547775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 182cace0a06edfc40800000000000000
+      internalID: 5547843246862549633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_09
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0241f488b676ae640800000000000000
+      internalID: 5110010438751294496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_10
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a36a831d9d93f940800000000000000
+      internalID: 5328776082072691622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_11
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8e1a1884fc68a540800000000000000
+      internalID: 5019381582215650958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f49e0ea3ab571840800000000000000
+      internalID: 5194721453753144560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_13
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 399c9e470504f8a40800000000000000
+      internalID: 5372583594779330963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_14
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e48db277e998b5a40800000000000000
+      internalID: 5358027495384537166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VoltBoltFlight_15
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.6690141, y: 0.48295453}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3576f5d8ef364940800000000000000
+      internalID: 5279977882393146686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      VoltBoltFlight_00: 5223029512527758019
+      VoltBoltFlight_01: 4966223031567913516
+      VoltBoltFlight_02: 4727597696118755016
+      VoltBoltFlight_03: 4828989579810685727
+      VoltBoltFlight_04: 5553836393993278902
+      VoltBoltFlight_05: 5659410871628566689
+      VoltBoltFlight_06: 5717364472549120017
+      VoltBoltFlight_07: 5620497586067547775
+      VoltBoltFlight_08: 5547843246862549633
+      VoltBoltFlight_09: 5110010438751294496
+      VoltBoltFlight_10: 5328776082072691622
+      VoltBoltFlight_11: 5019381582215650958
+      VoltBoltFlight_12: 5194721453753144560
+      VoltBoltFlight_13: 5372583594779330963
+      VoltBoltFlight_14: 5358027495384537166
+      VoltBoltFlight_15: 5279977882393146686
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

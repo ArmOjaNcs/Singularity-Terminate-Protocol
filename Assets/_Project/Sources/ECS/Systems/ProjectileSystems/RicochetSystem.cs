@@ -25,6 +25,7 @@ namespace ECS.ProjectileSystems
 
         private Filter _filter;
         private Filter _livingEnemyFilter;
+        private Stash<EnemyTag> _enemyTagStash;
         private Stash<RicochetRequest> _requestStash;
         private Stash<ProjectileComponent> _projectileStash;
         private Stash<AttackComponent> _attackStash;
@@ -48,6 +49,7 @@ namespace ECS.ProjectileSystems
             _filter = World.Filter.With<RicochetRequest>().Build();
             _livingEnemyFilter = World.Filter.With<EnemyTag>()
                 .Without<DeathComponent>().Build();
+            _enemyTagStash = World.GetStash<EnemyTag>();
             _requestStash = World.GetStash<RicochetRequest>();
             _projectileStash = World.GetStash<ProjectileComponent>();
             _attackStash = World.GetStash<AttackComponent>();
@@ -78,13 +80,15 @@ namespace ECS.ProjectileSystems
 
                 ref ProjectileComponent projectile =
                     ref _projectileStash.Get(request.Projectile);
+                bool usesSwordRicochet = projectile.WeaponType.UsesSwordAttack() &&
+                                        projectile.RicochetPolicy == RicochetPolicyType.AttackSeries;
 
                 if (projectile.CleanupRequested ||
                     projectile.RicochetPolicy == RicochetPolicyType.None ||
                     projectile.TargetTypes == null ||
                     projectile.TargetTypes.Contains(AttackTargetType.Enemy) == false ||
                     projectile.RicochetChance <= 0f ||
-                    projectile.TargetSearchRadius <= 0f)
+                    (!usesSwordRicochet && projectile.TargetSearchRadius <= 0f))
                 {
                     projectile.RicochetPending = false;
                     World.RemoveEntity(requestEntity);
@@ -302,21 +306,25 @@ namespace ECS.ProjectileSystems
                 ref _sequenceStash.Get(request.Weapon);
             AttackComponent attack = _attackStash.Get(request.Weapon);
 
-            if (attack.RicochetPolicy != RicochetPolicyType.AttackSeries ||
-                !sequence.IsActive ||
-                sequence.Id != request.SequenceId ||
-                sequence.RicochetsCount >= attack.MaxRicochets)
-            {
+            if (attack.RicochetPolicy != RicochetPolicyType.AttackSeries)
                 return;
-            }
 
             if (projectile.WeaponType.UsesSwordAttack())
             {
-                TryQueueSwordCycleRicochet(
-                    request,
-                    projectile,
-                    attack,
-                    ref sequence);
+                // The hit earns a random ricochet even if it killed the enemy.
+                if (request.HitTarget != default && !World.IsDisposed(request.HitTarget) &&
+                    _enemyTagStash.Has(request.HitTarget))
+                {
+                    TryQueueSwordCycleRicochet(request.Projectile, projectile.CycleIndex, attack.MaxRicochets,
+                        sequence.FindSwordSeries(request.SequenceId));
+                }
+                return;
+            }
+
+            if (!sequence.IsActive ||
+                sequence.Id != request.SequenceId ||
+                sequence.RicochetsCount >= attack.MaxRicochets)
+            {
                 return;
             }
 
@@ -374,108 +382,30 @@ namespace ECS.ProjectileSystems
             sequence.RicochetPending = true;
         }
 
-        private void TryQueueSwordCycleRicochet(
-            RicochetRequest request,
-            ProjectileComponent projectile,
-            AttackComponent attack,
-            ref AttackSequenceComponent sequence)
+        private static void TryQueueSwordCycleRicochet(Entity projectile, int cycleIndex, int maxRicochets, SwordAttackSeries series)
         {
-            if (sequence.SwordCycles == null)
-                return;
-
-            int cycleStateIndex = sequence.SwordCycles.FindIndex(
-                cycle => cycle.SequenceId == request.SequenceId &&
-                         cycle.CycleIndex == projectile.CycleIndex);
-            if (cycleStateIndex < 0)
-                return;
-
-            SwordAttackCycleState cycle =
-                sequence.SwordCycles[cycleStateIndex];
-            if (cycle.HasPendingRicochet &&
-                IsLivingEnemy(cycle.PendingRicochetTarget))
+            if (series == null || cycleIndex >= series.Cycles.Count ||
+                series.RicochetsCount >= maxRicochets)
             {
                 return;
             }
 
-            cycle.HasPendingRicochet = false;
-            cycle.PendingRicochetTarget = default;
-            sequence.SwordCycles[cycleStateIndex] = cycle;
-
-            int pendingRicochetCount = CountPendingSwordRicochets(
-                sequence.SwordCycles);
-            int availableRicochets = attack.MaxRicochets -
-                                     sequence.RicochetsCount -
-                                     pendingRicochetCount;
-            if (availableRicochets <= 0)
+            List<SwordAttackCycleState> cycles = series.Cycles;
+            SwordAttackCycleState cycle = cycles[cycleIndex];
+            if (cycle.Projectile != projectile || cycle.HasPendingRicochet)
                 return;
 
-            _targetExclusions.Clear();
-            AddTargets(_targetExclusions, sequence.VisitedTargets);
-            AddPendingSwordTargets(
-                _targetExclusions,
-                sequence.SwordCycles);
-
-            bool selected = _targetSelector.TrySelectNearest(
-                request.Projectile,
-                request.HitTarget,
-                request.HitPosition,
-                projectile.TargetSearchRadius,
-                _candidates,
-                _targetExclusions,
-                false,
-                out Entity nextTarget,
-                out _);
-
-            if (!selected && projectile.AllowRicochetRepeatTargets)
+            int pendingCount = 0;
+            foreach (SwordAttackCycleState other in cycles)
             {
-                selected = _targetSelector.TrySelectNearest(
-                    request.Projectile,
-                    request.HitTarget,
-                    request.HitPosition,
-                    projectile.TargetSearchRadius,
-                    _candidates,
-                    _targetExclusions,
-                    true,
-                    out nextTarget,
-                    out _);
+                if (other.HasPendingRicochet)
+                    pendingCount++;
             }
-
-            if (!selected)
+            if (pendingCount >= maxRicochets - series.RicochetsCount)
                 return;
 
-            cycle.PendingRicochetTarget = nextTarget;
             cycle.HasPendingRicochet = true;
-            sequence.SwordCycles[cycleStateIndex] = cycle;
-            sequence.PendingTarget = nextTarget;
-            sequence.RicochetPending = true;
-        }
-
-        private static int CountPendingSwordRicochets(
-            List<SwordAttackCycleState> swordCycles)
-        {
-            int count = 0;
-            for (int i = 0; i < swordCycles.Count; i++)
-            {
-                if (swordCycles[i].HasPendingRicochet)
-                    count++;
-            }
-
-            return count;
-        }
-
-        private static void AddPendingSwordTargets(
-            List<Entity> destination,
-            List<SwordAttackCycleState> swordCycles)
-        {
-            for (int i = 0; i < swordCycles.Count; i++)
-            {
-                SwordAttackCycleState cycle = swordCycles[i];
-                if (cycle.HasPendingRicochet &&
-                    !destination.Contains(cycle.PendingRicochetTarget))
-                {
-                    destination.Add(cycle.PendingRicochetTarget);
-                }
-            }
+            cycles[cycleIndex] = cycle;
         }
 
         private static void AddTargets(

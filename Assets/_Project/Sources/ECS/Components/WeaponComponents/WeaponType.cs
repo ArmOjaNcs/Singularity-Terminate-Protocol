@@ -43,5 +43,10 @@ namespace ECS.WeaponComponents
         {
             return type == WeaponType.Sword || type == WeaponType.Shuriken;
         }
+
+        public static bool UsesOrbitAttack(this WeaponType type)
+        {
+            return type == WeaponType.Axe || type == WeaponType.BladeGuard;
+        }
     }
 }

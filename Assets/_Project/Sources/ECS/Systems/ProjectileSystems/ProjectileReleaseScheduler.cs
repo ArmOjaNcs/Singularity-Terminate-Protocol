@@ -63,41 +63,43 @@ namespace ECS.ProjectileSystems
                 ref _attackStatusStash.Get(weapon);
 
             bool usesSwordAttack = weaponType.UsesSwordAttack();
-            int cyclesPerAttack = Mathf.Max(0, attack.CyclesPerAttack);
-            if (weaponType == WeaponType.Axe || usesSwordAttack)
-                cyclesPerAttack = Mathf.Min(cyclesPerAttack, CardinalSectors.Count);
+            int releaseCount = attack.EffectiveShots > 0 ? attack.EffectiveCycles : 0;
+            if (weaponType.UsesOrbitAttack())
+                releaseCount = Mathf.Min(releaseCount, 1);
 
             // CreationSystem also updates a newly started attack in this tick.
             creation = new ProjectileCreationComponent
             {
-                ElapsedTime = weaponType is WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
+                ElapsedTime = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
                     ? -currentUpdateDeltaTime
                     : 0f,
-                RemainingCount = usesSwordAttack ? Mathf.Max(0, cyclesPerAttack - 1) : cyclesPerAttack,
+                RemainingCount = usesSwordAttack ? Mathf.Max(0, releaseCount - 1) : releaseCount,
                 IsInitialized = true
             };
 
-            sequence.SwordCycles?.Clear();
             sequence.PendingRicochetTargets?.Clear();
             sequence.VisitedTargets?.Clear();
             sequence = new AttackSequenceComponent
             {
                 Id = sequence.Id + 1,
                 IsActive = true,
-                AssignedSectorCycle = -1,
-                AssignedSectorIndex = -1,
-                SwordCycles = usesSwordAttack ? sequence.SwordCycles ?? new List<SwordAttackCycleState>() : null,
+                OrbitClockwise = sequence.OrbitClockwise,
+                HasOrbitDirection = sequence.HasOrbitDirection,
+                SwordSeries = usesSwordAttack ? sequence.SwordSeries ?? new List<SwordAttackSeries>() : null,
                 PendingRicochetTargets = sequence.PendingRicochetTargets ?? new List<Entity>(),
                 VisitedTargets = sequence.VisitedTargets ?? new List<Entity>()
             };
 
             attackStatus.CreationFinished = false;
 
-            if (cyclesPerAttack <= 0)
+            if (releaseCount <= 0)
             {
                 StopCreation(weapon);
                 return;
             }
+
+            if (usesSwordAttack)
+                sequence.SwordSeries.Add(new SwordAttackSeries(sequence.Id));
 
             if (weaponType == WeaponType.Volcano)
             {
@@ -126,6 +128,10 @@ namespace ECS.ProjectileSystems
                     creation.IsWaitingForCycle = true;
                     creation.ElapsedTime = 0f;
                 }
+
+                if (creation.RemainingCount <= 0)
+                    FinishCreation(weapon);
+
                 return;
             }
 
@@ -151,6 +157,11 @@ namespace ECS.ProjectileSystems
             ref AttackStatusComponent attackStatus =
                 ref _attackStatusStash.Get(weapon);
 
+            bool usesSwordAttack = _weaponStash.Has(weapon) &&
+                                   _weaponStash.Get(weapon).Type.UsesSwordAttack();
+            if (usesSwordAttack)
+                _release.UpdateSwordRicochets(weapon);
+
             if (!creation.IsInitialized || attackStatus.CreationFinished)
                 return;
 
@@ -163,7 +174,7 @@ namespace ECS.ProjectileSystems
             }
 
             WeaponType weaponType = _weaponStash.Get(weapon).Type;
-            if (weaponType.UsesSwordAttack())
+            if (usesSwordAttack)
             {
                 UpdateSwordCycles(weapon, deltaTime);
                 return;
@@ -187,10 +198,12 @@ namespace ECS.ProjectileSystems
                 return;
             }
 
-            float timingTolerance = weaponType is WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
+            float timingTolerance = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
                 ? BurstTimingTolerance
                 : 0f;
             float interval = attack.CycleInterval;
+            if (weaponType == WeaponType.GrenadeLauncher)
+                interval += Mathf.Max(0, attack.EffectiveShots - 1) * Mathf.Max(0f, attack.ShotInterval);
             if (interval > 0f)
                 creation.ElapsedTime += deltaTime;
 
@@ -215,6 +228,8 @@ namespace ECS.ProjectileSystems
         public void Cancel(Entity weapon)
         {
             FinishCreation(weapon);
+            if (_sequenceStash.Has(weapon))
+                _release.CancelSwordRicochets(weapon);
         }
 
         private void UpdateVolcano(Entity weapon, float deltaTime)
@@ -240,7 +255,12 @@ namespace ECS.ProjectileSystems
             if (center.sqrMagnitude <= 0.0001f)
                 center = Vector3.right;
 
-            int shotCount = Mathf.Max(1, attack.ShotsPerCycle);
+            int shotCount = attack.EffectiveShots;
+            if (shotCount == 0)
+            {
+                StopCreation(weapon);
+                return;
+            }
             float shotInterval = Mathf.Max(0f, attack.ShotInterval);
             float cycleInterval = Mathf.Max(0f, attack.CycleInterval);
             ref AttackSequenceComponent sequence = ref _sequenceStash.Get(weapon);
@@ -299,24 +319,16 @@ namespace ECS.ProjectileSystems
                 return;
             }
 
-            bool comboRestart = creation.IsComboRestart;
-            if (!comboRestart && _sequenceStash.Has(weapon))
-            {
-                ref AttackSequenceComponent sequence =
-                    ref _sequenceStash.Get(weapon);
-                sequence.LockedTarget = default;
-            }
-
             if (!CreateRelease(weapon))
                 return;
 
-            if (!comboRestart)
-                creation.RemainingCount--;
-
+            creation.RemainingCount--;
+            if (creation.RemainingCount <= 0)
+            {
+                FinishCreation(weapon);
+                return;
+            }
             creation.ElapsedTime = 0f;
-            creation.IsWaitingForCycle = !comboRestart &&
-                                         creation.RemainingCount > 0;
-            creation.IsComboRestart = false;
         }
 
         private bool CreateRelease(Entity weapon)
@@ -337,11 +349,23 @@ namespace ECS.ProjectileSystems
                 _attackStatusStash.Get(weapon).CreationFinished = true;
 
             if (_sequenceStash.Has(weapon))
-                _sequenceStash.Get(weapon).IsActive = false;
+            {
+                ref AttackSequenceComponent sequence = ref _sequenceStash.Get(weapon);
+                sequence.IsActive = false;
+                SwordAttackSeries series = sequence.FindSwordSeries(sequence.Id);
+                if (series != null)
+                    series.MainReleasesFinished = true;
+            }
         }
 
         private void StopCreation(Entity weapon)
         {
+            if (_weaponStash.Has(weapon) && _weaponStash.Get(weapon).Type.UsesSwordAttack())
+            {
+                FinishCreation(weapon);
+                return;
+            }
+
             if (_attackStash.Has(weapon) &&
                 _attackStash.Get(weapon).CompletionPolicy ==
                     AttackCompletionPolicy.AfterTrajectories)

@@ -1,5 +1,6 @@
 using ECS.CommonComponents;
 using ECS.ProjectileComponents;
+using ECS.WeaponComponents;
 using Scellecs.Morpeh;
 using UnityEngine;
 
@@ -81,8 +82,7 @@ namespace ECS.TrajectorySystems
 
                 projectile.CollisionEnabled = true;
 
-                float progress = Mathf.Clamp01(
-                    trajectory.CurrentTime / trajectory.Duration);
+                float progress = trajectory.Progress;
 
                 Vector3 direction = trajectory.Direction;
 
@@ -119,11 +119,18 @@ namespace ECS.TrajectorySystems
                     ? anchorPosition - direction * trajectory.DistanceFromSource
                     : anchorPosition + direction * trajectory.DistanceFromSource;
 
+                float radius = trajectory.Radius;
+                if (projectile.WeaponType == WeaponType.BladeGuard)
+                {
+                    float expansion = Mathf.PingPong(trajectory.SwingProgress * 2f, 1f);
+                    radius = Mathf.SmoothStep(radius, radius * 2f, expansion);
+                }
+
                 Vector3 offset =
                     direction *
-                    (Mathf.Cos(trajectoryRadians) * trajectory.Radius) +
+                    (Mathf.Cos(trajectoryRadians) * radius) +
                     perpendicular *
-                    (Mathf.Sin(trajectoryRadians) * trajectory.Radius);
+                    (Mathf.Sin(trajectoryRadians) * radius);
 
                 ref PositionComponent position =
                     ref _positionStash.Get(entity);

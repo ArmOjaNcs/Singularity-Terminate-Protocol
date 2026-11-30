@@ -38,7 +38,8 @@ namespace Core.Installers
 
             Container.Bind<float>().WithId("MaxBattleTime").FromInstance(_maxBattleTime);
             Container.Bind<BattleStatistics>().AsSingle().NonLazy();
-            Container.Bind<BattleStarter>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<BattleTime>().AsSingle();
+            Container.BindInterfacesAndSelfTo<BattleStarter>().AsSingle().NonLazy();
         }
 
         private void BindInstances()

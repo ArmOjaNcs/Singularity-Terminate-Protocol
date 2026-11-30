@@ -93,8 +93,10 @@ namespace ECS.ProjectileSystems
                         _arcTrajectoryStash.Get(entity).CurrentTime < 0f;
                 }
 
+                AxeSwingView axeSwing = view as AxeSwingView;
                 bool reserveViewDuringDelay = projectile.WeaponType.IsTurret() ||
-                                              isSwordThrust || view is ExplosiveProjectileView ||
+                                              projectile.WeaponType == WeaponType.Revolver ||
+                                              isSwordThrust || axeSwing != null || view is ExplosiveProjectileView ||
                                               _ripperTrajectoryStash.Has(entity);
                 if (trajectoryNotStarted)
                 {
@@ -108,6 +110,7 @@ namespace ECS.ProjectileSystems
                         }
 
                         view.SetVisualEnabled(false);
+                        axeSwing?.SetSwingProgress(0f);
                     }
                     else if (projectile.ViewActivated)
                     {
@@ -130,6 +133,11 @@ namespace ECS.ProjectileSystems
                 Transform viewTransform = view.transform;
 
                 viewTransform.position = position.Position;
+
+                // The shuriken keeps spinning in the same direction when its trajectory turns.
+                if (view is ShurikenSpinView)
+                    continue;
+
                 viewTransform.rotation = Quaternion.Euler(
                     0f,
                     0f,
@@ -146,6 +154,12 @@ namespace ECS.ProjectileSystems
                 float ySign = mirrorY ? -1f : 1f;
                 scale.y = Mathf.Abs(scale.y) * ySign;
                 viewTransform.localScale = scale;
+
+                if (axeSwing != null && _arcTrajectoryStash.Has(entity))
+                    axeSwing.SetSwingProgress(_arcTrajectoryStash.Get(entity).SwingProgress);
+
+                if (isSwordThrust && view is SwordThrustView swordThrustView)
+                    swordThrustView.SetThrustProgress(_swordThrustStash.Get(entity).Progress);
             }
         }
 

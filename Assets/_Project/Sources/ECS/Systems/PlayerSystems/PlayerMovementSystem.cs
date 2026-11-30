@@ -17,6 +17,7 @@ namespace ECS.PlayerSystems
         private Stash<StatsComponent> _statsStash;
         private Stash<NavigationBoxComponent> _navigationBoxStash;
         private Stash<MovementLockComponent> _movementLockStash;
+        private UnitTime _unitTime;
 
         public PlayerMovementSystem(NavigationGrid navigationGrid)
         {
@@ -41,6 +42,7 @@ namespace ECS.PlayerSystems
             _statsStash = World.GetStash<StatsComponent>();
             _navigationBoxStash = World.GetStash<NavigationBoxComponent>();
             _movementLockStash = World.GetStash<MovementLockComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -56,7 +58,7 @@ namespace ECS.PlayerSystems
                 ref var navigationBox =
                     ref _navigationBoxStash.Get(entity);
 
-                Vector3 delta = movement.Direction * stats.Speed * deltaTime;
+                Vector3 delta = movement.Direction * stats.Speed * _unitTime.GetMovementDeltaTime(entity, deltaTime);
 
                 if (delta.sqrMagnitude <= 0f)
                     continue;

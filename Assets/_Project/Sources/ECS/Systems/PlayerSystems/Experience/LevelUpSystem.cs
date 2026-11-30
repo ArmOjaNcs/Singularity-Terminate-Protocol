@@ -1,9 +1,9 @@
 using Configs;
+using Core.Game;
 using Core.Services;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using Scellecs.Morpeh;
-using UnityEngine;
 
 namespace ECS.PlayerSystems
 {
@@ -13,12 +13,14 @@ namespace ECS.PlayerSystems
         private Stash<LevelUpEvent> _levelUpStash;
         private Stash<PlayerInventoryComponent> _inventoryStash;
         private Stash<StatsComponent> _stats;
-        private UIService _uiService;
+        private readonly UIService _uiService;
+        private readonly BattleTime _battleTime;
         private bool _isPausedByMe;
 
-        public LevelUpSystem(UIService uiService)
+        public LevelUpSystem(UIService uiService, BattleTime battleTime)
         {
             _uiService = uiService;
+            _battleTime = battleTime;
         }
 
         public World World { get; set; }
@@ -43,8 +45,7 @@ namespace ECS.PlayerSystems
             {
                 if (_isPausedByMe)
                 {
-                    // use Pause System
-                    Time.timeScale = 1f;
+                    _battleTime.SetPaused(false);
                     _isPausedByMe = false;
                 }
 
@@ -57,8 +58,7 @@ namespace ECS.PlayerSystems
                 ref var inventory = ref _inventoryStash.Get(levelUp.Owner);
                 ref var stats = ref _stats.Get(levelUp.Owner);
 
-                // Pause
-                Time.timeScale = 0f;
+                _battleTime.SetPaused(true);
                 _isPausedByMe = true;
 
                 bool isLuckyStrike = UnityEngine.Random.value <= stats.Luck / 100f;

@@ -6,6 +6,7 @@ namespace ECS.AttackComponents
     public struct AttackPatternComponent : IComponent
     {
         public float SpreadAngle;
+        public bool RandomSpread;
         public bool RandomDirectionFallback;
         public bool SelectTargetPerCycle;
     }

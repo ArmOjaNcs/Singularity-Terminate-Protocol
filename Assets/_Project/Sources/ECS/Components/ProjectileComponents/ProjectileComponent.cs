@@ -20,6 +20,7 @@ namespace ECS.ProjectileComponents
         public int RicochetLeg;
         public int MaxRicochets;
         public float HitInterval;
+        public float? EmpWaveRadius;
         public float RicochetChance;
         public bool AllowRicochetRepeatTargets;
         public Entity TemporarilyIgnoredTarget;

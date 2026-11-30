@@ -31,7 +31,7 @@ using Zenject;
 
 namespace Core.Game
 {
-    public sealed class BattleStarter
+    public sealed class BattleStarter : IDisposable
     {
         private PlayerConfig _playerConfig;
 
@@ -59,6 +59,7 @@ namespace Core.Game
         private World _world;
         private SystemsGroup _gameplaySystems;
         private SpatialGrid _spatialGrid;
+        private BattleTime _battleTime;
 
         private WeaponFactory _weaponFactory;
         private PlayerFactory _playerFactory;
@@ -107,6 +108,7 @@ namespace Core.Game
             AddChestDebugButton addChestDebugButton,
             UIService uiService,
             BattleStatistics battleStatistics,
+            BattleTime battleTime,
             [Inject(Id = "MaxBattleTime")]
             float maxBattleTime,
             List<NewWeaponUpgradeConfig> weaponConfigs,
@@ -138,6 +140,7 @@ namespace Core.Game
 
             _uiService = uiService;
             _battleStatistics = battleStatistics;
+            _battleTime = battleTime;
 
             _maxBattleTime = maxBattleTime;
 
@@ -169,7 +172,7 @@ namespace Core.Game
 
         private void CreateFactories()
         {
-            _weaponFactory = new WeaponFactory(_world);
+            _weaponFactory = new WeaponFactory(_world, _projectileDatabase);
 
             _playerFactory = new PlayerFactory(
                 _world,
@@ -248,8 +251,8 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new DamageOverTimeStatusSystem());
             _gameplaySystems.AddSystem(new DamageSystem());
             _gameplaySystems.AddSystem(new ColorRuntimeSystem());
-            _weaponCombat.AddHitEffects(_gameplaySystems);
             _gameplaySystems.AddSystem(new TraumaStatusSystem());
+            _weaponCombat.AddHitEffects(_gameplaySystems);
             _gameplaySystems.AddSystem(new KnockbackSystem(_navigationGrid));
             _gameplaySystems.AddSystem(new TwistStatusSystem());
         }
@@ -265,6 +268,7 @@ namespace Core.Game
 
             _gameplaySystems.AddSystem(new PlayerAnimationSystem());
             _gameplaySystems.AddSystem(new MoveAnimationSystem());
+            _gameplaySystems.AddSystem(new UnitTimeScaleSystem());
         }
 
         private void AddLifecycleSystems()
@@ -288,7 +292,7 @@ namespace Core.Game
 
             _gameplaySystems.AddSystem(_playerDeathSystem);
             _gameplaySystems.AddSystem(new CleanupSystem());
-            _gameplaySystems.AddSystem(new EnemyDeathSystem());
+            _gameplaySystems.AddSystem(new EnemyDeathSystem(_battleTime));
             _gameplaySystems.AddSystem(new DamageableDestroySystem());
 
             _gameplaySystems.AddSystem(new ItemScanSystem());
@@ -298,6 +302,7 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
 
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battleTime));
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
         }
 
@@ -369,6 +374,15 @@ namespace Core.Game
                     _cameraBounds.GetComponent<Collider2D>();
 
                 confiner.InvalidateCache();
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_gameplaySystems != null)
+            {
+                _world.RemoveSystemsGroup(_gameplaySystems);
+                _gameplaySystems = null;
             }
         }
     }

@@ -1,0 +1,479 @@
+fileFormatVersion: 2
+guid: 7efec525147f04b4e9703d246b3b33fb
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 21.021898
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1056
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d46e3cd55cd22340800000000000000
+      internalID: 4837671211074741462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_01
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 1056
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 640dd7ab3055a8240800000000000000
+      internalID: 4794738227791384646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_02
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1056
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aeef9452411a8a40800000000000000
+      internalID: 5371124482178018979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_03
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 1056
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7998346d81af2540800000000000000
+      internalID: 4985380941166319997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 704
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b57bee66907a10140800000000000000
+      internalID: 4684208746265491291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_05
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 704
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c47848a0e0d761940800000000000000
+      internalID: 5266534313515845452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_06
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 704
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37c0f43f43f1cad40800000000000000
+      internalID: 5596882749195488371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_07
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 704
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5704ac68d89f02d40800000000000000
+      internalID: 5557716326422298741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe54486a2f7683d40800000000000000
+      internalID: 5564311631489680879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_09
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 352
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2bb5916d25eeaa40800000000000000
+      internalID: 5381490587827813163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_10
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 352
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 019e93ad37126b340800000000000000
+      internalID: 4879124027768695056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_11
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 352
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f12072bbcc7e5440800000000000000
+      internalID: 4926512256703799795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bcd6662f9b869c40800000000000000
+      internalID: 5518751909049457841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_13
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3e501d6800890540800000000000000
+      internalID: 4974648037085306426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_14
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98d7ddfacd1d43840800000000000000
+      internalID: 5203014215293304201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ShrapnelStormProjectileFlight_15
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 0
+        width: 280
+        height: 352
+      alignment: 9
+      pivot: {x: 0.6464286, y: 0.4943182}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ceacdefa622cbaa40800000000000000
+      internalID: 5380607651240332012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      ShrapnelStormProjectileFlight_00: 4837671211074741462
+      ShrapnelStormProjectileFlight_01: 4794738227791384646
+      ShrapnelStormProjectileFlight_02: 5371124482178018979
+      ShrapnelStormProjectileFlight_03: 4985380941166319997
+      ShrapnelStormProjectileFlight_04: 4684208746265491291
+      ShrapnelStormProjectileFlight_05: 5266534313515845452
+      ShrapnelStormProjectileFlight_06: 5596882749195488371
+      ShrapnelStormProjectileFlight_07: 5557716326422298741
+      ShrapnelStormProjectileFlight_08: 5564311631489680879
+      ShrapnelStormProjectileFlight_09: 5381490587827813163
+      ShrapnelStormProjectileFlight_10: 4879124027768695056
+      ShrapnelStormProjectileFlight_11: 4926512256703799795
+      ShrapnelStormProjectileFlight_12: 5518751909049457841
+      ShrapnelStormProjectileFlight_13: 4974648037085306426
+      ShrapnelStormProjectileFlight_14: 5203014215293304201
+      ShrapnelStormProjectileFlight_15: 5380607651240332012
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

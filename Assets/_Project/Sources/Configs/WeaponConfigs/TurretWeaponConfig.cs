@@ -7,8 +7,6 @@ namespace WeaponConfigs
     public sealed class TurretWeaponConfig : WeaponConfig
     {
         [Min(0.01f)] public float DeploymentCooldown = 4f;
-        [Min(0.01f)] public float Lifetime = 10f;
-        [Min(1)] public int MaxActiveTurrets = 2;
         [Min(0.1f)] public float PlacementDistance = 1.35f;
         [Min(0.01f)] public float TurnStepDuration = 0.085f;
 

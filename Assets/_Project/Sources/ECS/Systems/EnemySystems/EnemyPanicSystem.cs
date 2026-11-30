@@ -25,6 +25,7 @@ namespace ECS.EnemySystems
         private Stash<MovementLockComponent> _movementLockStash;
         private Stash<TwistStatusComponent> _twistStatusStash;
         private Stash<DeathComponent> _deathStash;
+        private UnitTime _unitTime;
 
         public EnemyPanicSystem(NavigationGrid navigationGrid)
         {
@@ -49,6 +50,7 @@ namespace ECS.EnemySystems
             _movementLockStash = World.GetStash<MovementLockComponent>();
             _twistStatusStash = World.GetStash<TwistStatusComponent>();
             _deathStash = World.GetStash<DeathComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -86,7 +88,7 @@ namespace ECS.EnemySystems
                     continue;
                 }
 
-                panic.RemainingDuration -= frameTime;
+                panic.RemainingDuration -= _unitTime.GetActionDeltaTime(enemy, frameTime);
                 if (panic.RemainingDuration <= 0f)
                     panic.IsActive = false;
             }

@@ -444,6 +444,7 @@ namespace ECS.ProjectileSystems
                 Weapon = shot.Weapon,
                 Position = position,
                 Damage = shot.Damage,
+                Radius = shot.EmpWaveRadius,
                 TargetTypes = shot.TargetTypes
             });
         }

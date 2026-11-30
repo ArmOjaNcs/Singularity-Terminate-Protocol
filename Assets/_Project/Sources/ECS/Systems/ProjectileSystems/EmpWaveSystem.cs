@@ -42,12 +42,13 @@ namespace ECS.ProjectileSystems
                     continue;
                 }
 
+                float radius = hit.Radius ?? _config.WaveRadius;
                 World.GetStash<PositionComponent>().Set(wave, new PositionComponent { Position = hit.Position });
                 World.GetStash<RotationComponent>().Set(wave, new RotationComponent());
                 World.GetStash<HitBoxComponent>().Set(wave, new HitBoxComponent());
                 World.GetStash<AreaExpansionComponent>().Set(wave, new AreaExpansionComponent
                 {
-                    BaseCollider = new ColliderComponent { Type = ColliderType.Circle, Radius = _config.WaveRadius },
+                    BaseCollider = new ColliderComponent { Type = ColliderType.Circle, Radius = radius },
                     Duration = _config.WaveDuration
                 });
                 World.GetStash<ProjectileComponent>().Set(wave, new ProjectileComponent
@@ -72,7 +73,7 @@ namespace ECS.ProjectileSystems
                 view.SetEntity(wave);
                 view.transform.position = hit.Position;
                 view.SetActive(true);
-                view.Begin(_config.WaveRadius);
+                view.Begin(radius);
                 World.GetStash<ProjectileViewComponent>().Set(wave, new ProjectileViewComponent { View = view });
             }
         }

@@ -84,11 +84,11 @@ namespace ECS.ProjectileSystems
             }
         }
 
-        internal bool TryLaunchArmageddonGrenade(Entity grenade)
+        internal bool TryLaunchGrenade(Entity grenade)
         {
-            return _factory.TryGetDefinition(WeaponType.Armageddon6, out ProjectileFactory.Definition definition) &&
+            return _factory.TryGetDefinition(_projectileStash.Get(grenade).WeaponType, out ProjectileFactory.Definition definition) &&
                    definition.Creator is GrenadeLauncherProjectileCreator creator &&
-                   creator.TryLaunchClusterGrenade(grenade);
+                   creator.TryLaunchGrenade(grenade);
         }
 
         internal void SpawnShrapnelImpact(Entity charge, Entity hitTarget)

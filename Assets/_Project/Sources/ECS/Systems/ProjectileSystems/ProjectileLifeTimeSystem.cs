@@ -1,4 +1,6 @@
+using ECS.CommonComponents;
 using ECS.ProjectileComponents;
+using ECS.WeaponComponents;
 using Scellecs.Morpeh;
 
 namespace ECS.ProjectileSystems
@@ -10,6 +12,8 @@ namespace ECS.ProjectileSystems
         private Filter _filter;
 
         private Stash<ProjectileComponent> _projectileStash;
+        private Stash<WeaponComponent> _weaponStash;
+        private UnitTime _unitTime;
         private ProjectileCleanup _cleanup;
 
         public void OnAwake()
@@ -19,6 +23,8 @@ namespace ECS.ProjectileSystems
                 .Build();
 
             _projectileStash = World.GetStash<ProjectileComponent>();
+            _weaponStash = World.GetStash<WeaponComponent>();
+            _unitTime = new UnitTime(World);
             _cleanup = new ProjectileCleanup(World);
         }
 
@@ -31,7 +37,8 @@ namespace ECS.ProjectileSystems
                 if (projectile.CleanupRequested)
                     continue;
                 
-                projectile.CurrentLifetime += deltaTime;
+                projectile.CurrentLifetime = _unitTime.AdvanceLaunchTimer(
+                    _weaponStash, projectile.Weapon, projectile.CurrentLifetime, deltaTime);
 
                 if (projectile.Lifetime <= 0f ||
                     projectile.CurrentLifetime < projectile.Lifetime)

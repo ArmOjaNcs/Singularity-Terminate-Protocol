@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using Configs;
+using ECS.WeaponComponents;
 using UnityEditor;
 using UnityEngine;
 using WeaponConfigs;
@@ -63,8 +64,8 @@ namespace Gameplay.View
             SerializedObject attackObject = new SerializedObject(config.AttackConfig);
             attackObject.Update();
             EditorGUILayout.PropertyField(
-                attackObject.FindProperty("DistanceFromSource"),
-                new GUIContent("Distance From Source"));
+                attackObject.FindProperty(nameof(AttackConfig.DistanceFromSource)),
+                new GUIContent(config.Type.UsesOrbitAttack() ? "Orbit Radius" : "Distance From Source"));
             EditorGUILayout.PropertyField(
                 attackObject.FindProperty("TargetSearchRadius"),
                 new GUIContent("Target Search Radius"));
@@ -104,17 +105,26 @@ namespace Gameplay.View
 
             if (_preview.ShowDistanceFromSource)
             {
-                Vector3 direction = _preview.GetWorldDirection();
-                Vector3 endpoint = center + direction * attack.DistanceFromSource;
                 Handles.color = Color.magenta;
+                bool usesOrbit = _preview.Config.Type.UsesOrbitAttack();
+                float distance = attack.DistanceFromSource;
                 EditorGUI.BeginChangeCheck();
-                Vector3 movedEndpoint = Handles.Slider(endpoint, direction);
+                if (usesOrbit)
+                {
+                    distance = Handles.RadiusHandle(_preview.transform.rotation, center, Mathf.Max(0f, distance));
+                }
+                else
+                {
+                    Vector3 direction = _preview.GetWorldDirection();
+                    Vector3 endpoint = center + direction * distance;
+                    Vector3 movedEndpoint = Handles.Slider(endpoint, direction);
+                    distance = Vector3.Dot(movedEndpoint - center, direction);
+                }
+
                 if (EditorGUI.EndChangeCheck())
                 {
-                    Undo.RecordObject(attack, "Edit Distance From Source");
-                    attack.DistanceFromSource = Mathf.Max(
-                        0f,
-                        Vector3.Dot(movedEndpoint - center, direction));
+                    Undo.RecordObject(attack, usesOrbit ? "Edit Orbit Radius" : "Edit Distance From Source");
+                    attack.DistanceFromSource = Mathf.Max(0f, distance);
                     SaveAsset(attack);
                 }
             }

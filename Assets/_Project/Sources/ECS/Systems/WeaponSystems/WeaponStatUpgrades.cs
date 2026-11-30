@@ -24,14 +24,10 @@ namespace ECS.WeaponSystems
             switch (config.Stat)
             {
                 case WeaponStats.CyclesPerAttack:
-                    attack.CyclesPerAttack = Math.Min(
-                        attack.MaxCyclesPerAttack,
-                        attack.CyclesPerAttack + amount);
+                    attack.CyclesPerAttack = AddCapped(attack.CyclesPerAttack, amount, attack.MaxCyclesPerAttack);
                     break;
                 case WeaponStats.ShotsPerCycle:
-                    attack.ShotsPerCycle = Math.Min(
-                        attack.MaxShotsPerCycle,
-                        attack.ShotsPerCycle + amount);
+                    attack.ShotsPerCycle = AddCapped(attack.ShotsPerCycle, amount, attack.MaxShotsPerCycle);
                     break;
                 case WeaponStats.Pierce:
                     attack.Pierce += amount;
@@ -49,7 +45,8 @@ namespace ECS.WeaponSystems
                     attack.AttackCooldown -= PercentDelta(attack.AttackCooldown, amount);
                     break;
                 case WeaponStats.DistanceFromSource:
-                    attack.DistanceFromSource += PercentDelta(attack.DistanceFromSource, amount);
+                    attack.Geometry.DistanceFromSource += PercentDelta(attack.Geometry.DistanceFromSource, amount);
+                    AttackGeometry.Recalculate(ref attack);
                     break;
                 case WeaponStats.RicochetTargetSearchRadius:
                     attack.RicochetTargetSearchRadius += PercentDelta(attack.RicochetTargetSearchRadius, amount);
@@ -61,30 +58,15 @@ namespace ECS.WeaponSystems
                     attack.ProjectileSpeed += PercentDelta(attack.ProjectileSpeed, amount);
                     break;
                 case WeaponStats.ProjectileLifetime:
-                    attack.ProjectileLifetime += PercentDelta(attack.ProjectileLifetime, amount);
+                    attack.Geometry.ProjectileLifetime += PercentDelta(attack.Geometry.ProjectileLifetime, amount);
+                    AttackGeometry.Recalculate(ref attack);
                     break;
                 case WeaponStats.ProjectileScale:
-                {
-                    float previousScale = attack.ProjectileScale;
-                    attack.ProjectileScale += PercentDelta(attack.ProjectileScale, amount);
-                    if (attack.ScaleAttackGeometryWithProjectile &&
-                        previousScale > 0f)
-                    {
-                        float scaleRatio = attack.ProjectileScale / previousScale;
-                        attack.DistanceFromSource *= scaleRatio;
-                        attack.Trajectory.FlightDistance *= scaleRatio;
-                        attack.Trajectory.ZigZagAmplitude *= scaleRatio;
-
-                        if (_swordStash.Has(weaponEntity))
-                        {
-                            ref SwordAttackComponent sword = ref _swordStash.Get(weaponEntity);
-                            sword.ThrustDistance *= scaleRatio;
-                            sword.ZigZagWidth *= scaleRatio;
-                        }
-                    }
-
+                    attack.Geometry.ProjectileScaleBonusPercent += amount;
+                    AttackGeometry.Recalculate(ref attack);
+                    if (_swordStash.Has(weaponEntity))
+                        _swordStash.Get(weaponEntity) = attack.Geometry.GetSwordAttack(attack);
                     break;
-                }
 
                 case WeaponStats.Homing:
                     attack.HomingEnabled = true;
@@ -92,6 +74,11 @@ namespace ECS.WeaponSystems
                 default:
                     break;
             }
+        }
+
+        private static int AddCapped(int current, int amount, int max)
+        {
+            return (int)Math.Min(Math.Max(1, max), Math.Max(0L, (long)current + amount));
         }
 
         private static float PercentDelta(float value, int amount)

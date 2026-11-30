@@ -1,5 +1,6 @@
 using ECS.ProjectileComponents;
 using Scellecs.Morpeh;
+using UnityEngine;
 
 namespace ECS.AttackComponents
 {
@@ -22,6 +23,8 @@ namespace ECS.AttackComponents
         public float DistanceFromSource;
         public float ProjectileScale;
         public bool ScaleAttackGeometryWithProjectile;
+        public AttackGeometry Geometry;
+        public float? EmpWaveRadius;
         public TrajectoryComponent Trajectory;
         public AttackPatternComponent Pattern;
         public bool HomingEnabled;
@@ -37,5 +40,8 @@ namespace ECS.AttackComponents
         public AttackAnimationPolicyType AnimationPolicy;
         public AttackCompletionPolicy CompletionPolicy;
         public RicochetPolicyType RicochetPolicy;
+
+        public int EffectiveCycles => Mathf.Clamp(CyclesPerAttack, 0, Mathf.Max(1, MaxCyclesPerAttack));
+        public int EffectiveShots => Mathf.Clamp(ShotsPerCycle, 0, Mathf.Max(1, MaxShotsPerCycle));
     }
 }

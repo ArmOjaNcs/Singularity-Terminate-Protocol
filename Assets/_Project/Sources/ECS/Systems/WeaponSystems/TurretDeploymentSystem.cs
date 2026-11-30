@@ -15,6 +15,7 @@ namespace ECS.WeaponSystems
     internal sealed class TurretDeploymentSystem : ISystem
     {
         private const float MinimumSpacing = 0.8f;
+        private const float TurretLifetime = 10f;
 
         private readonly Transform _container;
         private readonly NavigationGrid _navigation;
@@ -37,6 +38,7 @@ namespace ECS.WeaponSystems
         private Stash<DeathComponent> _deathStash;
         private Stash<ProjectileComponent> _projectileStash;
         private Stash<CleanupRequest> _cleanupStash;
+        private UnitTime _unitTime;
 
         public World World { get; set; }
 
@@ -64,6 +66,7 @@ namespace ECS.WeaponSystems
             _deathStash = World.GetStash<DeathComponent>();
             _projectileStash = World.GetStash<ProjectileComponent>();
             _cleanupStash = World.GetStash<CleanupRequest>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -74,13 +77,13 @@ namespace ECS.WeaponSystems
             _occupied.Clear();
             _expired.Clear();
             foreach (Entity entity in _turrets)
-                UpdateTurret(entity, deltaTime);
+                UpdateTurret(entity, _unitTime.GetActionDeltaTime(_weaponStash.Get(entity).Owner, deltaTime));
 
             if (_expired.Count > 0)
                 CancelShots(includeLaunched: false);
 
             foreach (Entity entity in _deployments)
-                TryDeploy(entity, deltaTime);
+                TryDeploy(entity, _unitTime.GetActionDeltaTime(_weaponStash.Get(entity).Owner, deltaTime));
         }
 
         private void UpdateTurret(Entity entity, float deltaTime)
@@ -98,6 +101,11 @@ namespace ECS.WeaponSystems
                 ExpireTurret(entity, ref turret, hasDeployment);
                 return;
             }
+
+            AttackComponent deploymentAttack = _attackStash.Get(deployment);
+            ref AttackComponent turretAttack = ref _attackStash.Get(entity);
+            turretAttack.ShotsPerCycle = deploymentAttack.EffectiveShots;
+            turretAttack.ProjectileScale = deploymentAttack.ProjectileScale;
 
             Vector3 position = _positionStash.Get(entity).Position;
             _occupied.Add(position);
@@ -140,7 +148,7 @@ namespace ECS.WeaponSystems
 
             ref TurretDeploymentComponent deployment = ref _deploymentStash.Get(entity);
             TurretWeaponConfig config = deployment.Config;
-            if (attack.CurrentCooldown > 0f || deployment.ActiveCount >= Mathf.Max(1, config.MaxActiveTurrets))
+            if (attack.CurrentCooldown > 0f || deployment.ActiveCount >= attack.EffectiveCycles)
                 return;
 
             Vector3 ownerPosition = _positionStash.Get(_weaponStash.Get(entity).Owner).Position;
@@ -154,7 +162,7 @@ namespace ECS.WeaponSystems
             {
                 Deployment = entity,
                 Generation = deployment.Generation,
-                LifetimeRemaining = Mathf.Max(0.01f, config.Lifetime),
+                LifetimeRemaining = TurretLifetime,
                 View = view
             });
 

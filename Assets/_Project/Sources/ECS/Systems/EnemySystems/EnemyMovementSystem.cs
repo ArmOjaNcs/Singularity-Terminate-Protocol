@@ -34,7 +34,7 @@ namespace ECS.EnemySystems
         private Stash<MovementComponent> _movementStash;
         private Stash<PositionComponent> _positionStash;
         private Stash<StatsComponent> _statsStash;
-        private Stash<TraumaStatusComponent> _traumaStatusStash;
+        private UnitTime _unitTime;
         private Stash<NavigationBoxComponent> _navigationBoxStash;
         private Stash<MovementLockComponent> _movementLockStash;
         private Stash<EnemyTag> _enemyTagStash;
@@ -84,7 +84,7 @@ namespace ECS.EnemySystems
             _movementStash = World.GetStash<MovementComponent>();
             _positionStash = World.GetStash<PositionComponent>();
             _statsStash = World.GetStash<StatsComponent>();
-            _traumaStatusStash = World.GetStash<TraumaStatusComponent>();
+            _unitTime = new UnitTime(World);
             _navigationBoxStash =
                 World.GetStash<NavigationBoxComponent>();
             _movementLockStash = World.GetStash<MovementLockComponent>();
@@ -260,13 +260,13 @@ namespace ECS.EnemySystems
 
                 direction.Normalize();
 
+                float unitDeltaTime = _unitTime.GetMovementDeltaTime(entity, deltaTime);
                 Vector3 delta =
                     direction *
                     stats.Speed *
-                    GetTraumaMovementMultiplier(entity) *
                     variation.SpeedMultiplier *
                     panicSpeedMultiplier *
-                    deltaTime;
+                    unitDeltaTime;
 
                 Vector3 previousPosition = position.Position;
                 _movementResolver.Move(
@@ -294,18 +294,9 @@ namespace ECS.EnemySystems
                         desiredAttackDistance,
                         actualDisplacement,
                         navigationBox.Collider,
-                        deltaTime);
+                        unitDeltaTime);
                 }
             }
-        }
-
-        private float GetTraumaMovementMultiplier(Entity entity)
-        {
-            if (!_traumaStatusStash.Has(entity))
-                return 1f;
-
-            return TraumaStatusUtility.GetMovementMultiplier(
-                _traumaStatusStash.Get(entity).Instances);
         }
 
         private bool IsTwistActive(Entity entity)

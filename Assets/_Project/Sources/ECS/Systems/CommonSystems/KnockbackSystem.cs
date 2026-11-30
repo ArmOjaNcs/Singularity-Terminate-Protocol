@@ -22,6 +22,7 @@ namespace ECS.CommonSystems
         private Stash<PositionComponent> _positionStash;
         private Stash<NavigationBoxComponent> _navigationBoxStash;
         private Stash<KnockbackRequest> _requestStash;
+        private UnitTime _unitTime;
 
         public KnockbackSystem(NavigationGrid navigationGrid)
         {
@@ -46,6 +47,7 @@ namespace ECS.CommonSystems
             _navigationBoxStash =
                 World.GetStash<NavigationBoxComponent>();
             _requestStash = World.GetStash<KnockbackRequest>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -113,18 +115,19 @@ namespace ECS.CommonSystems
                 float strength = 1f -
                     Mathf.SmoothStep(0f, 1f, progress);
 
+                float unitDeltaTime = _unitTime.GetActionDeltaTime(entity, deltaTime);
                 Vector3 delta =
                     knockback.Direction *
                     knockback.Force *
                     strength *
-                    deltaTime;
+                    unitDeltaTime;
 
                 _movementResolver.Move(
                     ref position.Position,
                     delta,
                     navigationBox.Collider);
 
-                knockback.Elapsed += deltaTime;
+                knockback.Elapsed += unitDeltaTime;
 
                 if (knockback.Elapsed >= knockback.Duration)
                     RemoveKnockback(entity);

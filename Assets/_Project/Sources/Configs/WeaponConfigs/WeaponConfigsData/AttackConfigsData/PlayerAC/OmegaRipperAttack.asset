@@ -27,10 +27,9 @@ MonoBehaviour:
   ProjectileScale: 1
   SwordThrustDistance: 1
   SwordZigZagWidth: 1
-  ScaleAttackGeometryWithProjectile: 0
+  ScaleAttackGeometryWithProjectile: 1
   Trajectory:
     Duration: 0.35
-    Revolutions: 0
     FlightDistance: 0
     FlightDistanceTolerance: 0
     ZigZagAmplitude: 0

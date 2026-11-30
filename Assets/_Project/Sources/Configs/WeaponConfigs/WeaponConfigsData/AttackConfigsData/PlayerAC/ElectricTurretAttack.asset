@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53e4892c4eeb58b4c9097e58712adab9, type: 3}
   m_Name: ElectricTurretAttack
   m_EditorClassIdentifier:
-  CyclesPerAttack: 1
+  CyclesPerAttack: 2
   ShotsPerCycle: 1
-  MaxCyclesPerAttack: 1
-  MaxShotsPerCycle: 1
+  MaxCyclesPerAttack: 3
+  MaxShotsPerCycle: 3
   Pierce: 0
   MaxRicochets: 0
   CycleInterval: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     ZigZagAmplitude: 0
     ZigZagFrequency: 0
   Pattern:
-    SpreadAngle: 0
+    SpreadAngle: 90
     RandomDirectionFallback: 1
     SelectTargetPerCycle: 0
   RicochetTargetSearchRadius: 0

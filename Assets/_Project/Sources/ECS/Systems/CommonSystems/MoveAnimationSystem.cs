@@ -25,6 +25,7 @@ namespace ECS.CommonSystems
         private Stash<TargetComponent> _targetStash;
         private Stash<AttackStatusComponent> _attackStatusStash;
         private Stash<AttackComponent> _attackStash;
+        private UnitTime _unitTime;
         private Filter _weaponFilter;
         private readonly Dictionary<Entity, EnemyFacingState> _enemyFacing =
             new Dictionary<Entity, EnemyFacingState>();
@@ -58,6 +59,7 @@ namespace ECS.CommonSystems
             _targetStash = World.GetStash<TargetComponent>();
             _attackStatusStash = World.GetStash<AttackStatusComponent>();
             _attackStash = World.GetStash<AttackComponent>();
+            _unitTime = new UnitTime(World);
             _weaponFilter = World.Filter
                 .With<WeaponComponent>()
                 .With<TargetComponent>()
@@ -96,7 +98,7 @@ namespace ECS.CommonSystems
                             entity,
                             view,
                             movement.ActualDisplacement,
-                            deltaTime);
+                            _unitTime.GetMovementDeltaTime(entity, deltaTime));
                     }
                 }
                 else if (movement.Direction.x > 0f)
