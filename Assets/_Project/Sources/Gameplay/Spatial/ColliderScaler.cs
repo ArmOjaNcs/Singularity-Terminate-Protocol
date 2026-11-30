@@ -1,4 +1,5 @@
 using ECS.CommonComponents;
+using ECS.ProjectileComponents;
 using UnityEngine;
 
 namespace Gameplay.Spatial
@@ -10,7 +11,8 @@ namespace Gameplay.Spatial
             multiplier = Mathf.Max(0f, multiplier);
             collider.Radius *= multiplier;
             collider.Length *= multiplier;
-            collider.Size *= multiplier;
+            if (collider.Type != ColliderType.Sector)
+                collider.Size *= multiplier;
             collider.Center *= multiplier;
             return collider;
         }

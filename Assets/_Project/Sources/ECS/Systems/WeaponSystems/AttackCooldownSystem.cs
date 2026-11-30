@@ -20,7 +20,6 @@ namespace ECS.WeaponSystems
         private Stash<WeaponComponent> _weaponStash;
         private Stash<AttackComponent> _attackStash;
         private Stash<AttackStatusComponent> _attackStatusStash;
-        private Stash<AttackSequenceComponent> _sequenceStash;
         private Stash<TargetComponent> _targetStash;
         private Stash<AttackRequest> _attackRequestStash;
         private Stash<DeathComponent> _deathStash;
@@ -29,6 +28,7 @@ namespace ECS.WeaponSystems
         private Stash<DamageableTag> _damageableTagStash;
         private Stash<TurretComponent> _turretStash;
         private Stash<PositionComponent> _positionStash;
+        private UnitTime _unitTime;
 
         public void OnAwake()
         {
@@ -47,7 +47,6 @@ namespace ECS.WeaponSystems
             _weaponStash = World.GetStash<WeaponComponent>();
             _attackStash = World.GetStash<AttackComponent>();
             _attackStatusStash = World.GetStash<AttackStatusComponent>();
-            _sequenceStash = World.GetStash<AttackSequenceComponent>();
             _targetStash = World.GetStash<TargetComponent>();
             _attackRequestStash = World.GetStash<AttackRequest>();
             _deathStash = World.GetStash<DeathComponent>();
@@ -56,10 +55,14 @@ namespace ECS.WeaponSystems
             _damageableTagStash = World.GetStash<DamageableTag>();
             _turretStash = World.GetStash<TurretComponent>();
             _positionStash = World.GetStash<PositionComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
         {
+            if (deltaTime <= 0f)
+                return;
+
             foreach (Entity weapon in _filter)
             {
                 ref WeaponComponent weaponComponent =
@@ -82,17 +85,15 @@ namespace ECS.WeaponSystems
                 ref AttackStatusComponent attackStatus =
                     ref _attackStatusStash.Get(weapon);
 
-                bool swordMainSeriesFinished =
-                    weaponComponent.Type.UsesSwordAttack() &&
-                    _sequenceStash.Has(weapon) &&
-                    _sequenceStash.Get(weapon).SwordMainSeriesFinished;
-
-                if (attackStatus.IsAttacking && !swordMainSeriesFinished)
+                bool swordReleasesFinished = weaponComponent.Type.UsesSwordAttack() &&
+                                             attackStatus.CreationFinished &&
+                                             attackStatus.AnimationFinished;
+                if (attackStatus.IsAttacking && !swordReleasesFinished)
                     continue;
 
                 if (attack.CurrentCooldown > 0f)
                 {
-                    attack.CurrentCooldown -= deltaTime;
+                    attack.CurrentCooldown -= _unitTime.GetActionDeltaTime(weaponComponent.Owner, deltaTime);
 
                     if (attack.CurrentCooldown > 0f)
                         continue;

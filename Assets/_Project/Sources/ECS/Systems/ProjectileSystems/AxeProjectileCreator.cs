@@ -39,7 +39,7 @@ namespace ECS.ProjectileSystems
 
         public void Create(Entity weapon, Entity[] projectiles)
         {
-            if (_config == null ||
+            if (_config == null || projectiles.Length == 0 ||
                 !_attackStash.Has(weapon) ||
                 !_sequenceStash.Has(weapon) ||
                 !_positionStash.Has(weapon))
@@ -51,119 +51,43 @@ namespace ECS.ProjectileSystems
             ref AttackSequenceComponent sequence =
                 ref _sequenceStash.Get(weapon);
 
-            if (_config.WeaponType == WeaponType.BladeGuard)
+            bool isBladeGuard = _config.WeaponType == WeaponType.BladeGuard;
+            Vector3 aimDirection = _projectileStash.Get(projectiles[0]).Direction;
+            if (!sequence.OrbitDirectionAssigned)
             {
-                CreateGuardRing(weapon, projectiles, attack, sequence.Id);
-                return;
+                sequence.OrbitClockwise = sequence.HasOrbitDirection
+                    ? !sequence.OrbitClockwise
+                    : !isBladeGuard && aimDirection.x >= 0f;
+                sequence.HasOrbitDirection = true;
+                sequence.OrbitDirectionAssigned = true;
             }
 
-            foreach (Entity projectile in projectiles)
-            {
-                if (!_projectileStash.Has(projectile) ||
-                    !_positionStash.Has(projectile))
-                {
-                    continue;
-                }
-
-                Vector3 targetDirection =
-                    _projectileStash.Get(projectile).Direction;
-                targetDirection.z = 0f;
-
-                if (!sequence.HasAxeSweepDirection)
-                {
-                    sequence.AxeSweepClockwise = targetDirection.x >= 0f;
-                    sequence.HasAxeSweepDirection = true;
-                }
-
-                int cycleIndex = _projectileStash.Get(projectile).SwingIndex;
-                if (sequence.AssignedSectorCycle != cycleIndex)
-                {
-                    int preferredSector = CardinalSectors.FromDirection(targetDirection);
-                    int sector = CardinalSectors.FindAvailable(
-                        preferredSector,
-                        sequence.UsedSectorMask);
-
-                    if (sector < 0)
-                        continue;
-
-                    sequence.AssignedSectorCycle = cycleIndex;
-                    sequence.AssignedSectorIndex = sector;
-                    sequence.UsedSectorMask |= 1 << sector;
-                }
-
-                Vector3 direction = CardinalSectors.ToDirection(
-                    sequence.AssignedSectorIndex);
-
-                if (_positionStash.Has(weapon))
-                {
-                    ref PositionComponent projectilePosition =
-                        ref _positionStash.Get(projectile);
-                    projectilePosition.Position =
-                        _positionStash.Get(weapon).Position +
-                        direction * attack.DistanceFromSource;
-                }
-
-                ref ProjectileComponent projectileComponent =
-                    ref _projectileStash.Get(projectile);
-                projectileComponent.Direction = direction;
-
-                _visualFlipStash.Set(projectile, new ProjectileVisualFlipComponent
-                {
-                    FlipY = !sequence.AxeSweepClockwise
-                });
-
-                Vector3 colliderOffset = _config.ColliderOffset;
-
-                _rotationStash.Set(projectile, new RotationComponent
-                {
-                    Angle = 0f
-                });
-
-                bool reverseTrajectoryAngles =
-                    (direction.x < 0f) == sequence.AxeSweepClockwise;
-                float startAngle = reverseTrajectoryAngles
-                    ? _config.EndAngle
-                    : _config.StartAngle;
-                float endAngle = reverseTrajectoryAngles
-                    ? _config.StartAngle
-                    : _config.EndAngle;
-
-                _arcTrajectoryStash.Set(
-                    projectile,
-                    new ArcTrajectoryComponent
-                    {
-                        Direction = direction,
-                        ColliderOffset = colliderOffset,
-                        DistanceFromSource = attack.DistanceFromSource,
-                        Radius = _config.TrajectoryRadius,
-                        StartAngle = startAngle,
-                        EndAngle = endAngle,
-                        StartRotationAngle = startAngle,
-                        EndRotationAngle = endAngle,
-                        Duration = attack.Trajectory.Duration,
-                        CurrentTime = 0f,
-                        BaseColliderCenter =
-                            _hitBoxStash.Get(projectile).Collider.Center
-                    });
-            }
+            int swingCount = attack.EffectiveShots;
+            float halfTurn = sequence.OrbitClockwise ? -180f : 180f;
+            float aimAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+            float firstStart = isBladeGuard ? _config.StartAngle : aimAngle - halfTurn * 0.5f;
+            float duration = Mathf.Max(0.01f, attack.Trajectory.Duration) * swingCount;
+            float radius = Mathf.Max(0f, attack.DistanceFromSource);
+            CreateOrbit(weapon, projectiles, radius, firstStart, halfTurn * swingCount, duration, swingCount);
         }
 
-        private void CreateGuardRing(
-            Entity weapon, Entity[] projectiles, in AttackComponent attack, int sequenceId)
+        private void CreateOrbit(
+            Entity weapon,
+            Entity[] projectiles,
+            float radius,
+            float firstStart,
+            float sweep,
+            float duration,
+            int swingCount)
         {
-            float sweep = 360f * Mathf.Max(0f, attack.Trajectory.Revolutions);
-            if ((sequenceId & 1) == 0)
-                sweep = -sweep;
-
-            float duration = Mathf.Max(0.01f, attack.Trajectory.Duration);
             Vector3 center = _positionStash.Get(weapon).Position;
             for (int i = 0; i < projectiles.Length; i++)
             {
                 Entity projectile = projectiles[i];
-                float start = _config.StartAngle + 360f * i / projectiles.Length;
+                float start = firstStart + 360f * i / projectiles.Length;
                 float end = start + sweep;
                 Vector3 radial = Quaternion.Euler(0f, 0f, start) * Vector3.right;
-                _positionStash.Get(projectile).Position = center + radial * _config.TrajectoryRadius;
+                _positionStash.Get(projectile).Position = center + radial * radius;
                 _rotationStash.Set(projectile, new RotationComponent { Angle = start });
                 _projectileStash.Get(projectile).Lifetime = duration;
                 _visualFlipStash.Set(projectile, new ProjectileVisualFlipComponent
@@ -177,12 +101,13 @@ namespace ECS.ProjectileSystems
                 {
                     Anchor = ArcTrajectoryAnchor.Weapon,
                     Direction = Vector3.right,
-                    Radius = _config.TrajectoryRadius,
+                    Radius = radius,
                     StartAngle = start,
                     EndAngle = end,
                     StartRotationAngle = start,
                     EndRotationAngle = end,
                     Duration = duration,
+                    SwingCount = swingCount,
                     BaseColliderCenter = collider.Center,
                     ColliderOffset = _config.ColliderOffset
                 });

@@ -19,6 +19,7 @@ namespace Configs
         [Min(0f)] public float ShotInterval;
         public float Damage;
         public float AttackCooldown;
+        [Tooltip("Spawn distance from the source. For Axe and BladeGuard, this is the starting orbit radius. BladeGuard reaches twice this radius halfway through each swing.")]
         public float DistanceFromSource;
         public float ProjectileScale = 1f;
         public bool ScaleAttackGeometryWithProjectile;

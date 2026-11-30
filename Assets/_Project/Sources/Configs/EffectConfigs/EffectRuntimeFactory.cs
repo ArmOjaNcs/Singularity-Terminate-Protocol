@@ -76,6 +76,13 @@ namespace ECS.EffectComponents
                     AttackDamageReductionPercent = traumaConfig.AttackDamageReductionPercent
                 },
 
+                FrostEffectConfig frostConfig => new FrostEffectRuntime
+                {
+                    MaxStacks = frostConfig.MaxStacks,
+                    SlowPercentPerStack = frostConfig.SlowPercentPerStack,
+                    Duration = frostConfig.Duration
+                },
+
                 TwistEffectConfig twistConfig => CreateTwist(twistConfig),
 
                 _ => null

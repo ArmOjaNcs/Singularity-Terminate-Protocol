@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using Configs;
 using ECS.ProjectileComponents;
+using ECS.WeaponComponents;
 using ProjectileConfigs;
 using UnityEditor;
 using UnityEngine;
@@ -44,7 +45,10 @@ namespace Gameplay.View
             EditorGUILayout.LabelField("Projectile Config", EditorStyles.boldLabel);
             SerializedObject configObject = new SerializedObject(config);
             configObject.Update();
-            DrawPropertiesExcluding(configObject, "m_Script");
+            if (config.WeaponType.UsesOrbitAttack())
+                DrawPropertiesExcluding(configObject, "m_Script", nameof(ArcProjectileConfig.TrajectoryRadius));
+            else
+                DrawPropertiesExcluding(configObject, "m_Script");
             if (configObject.ApplyModifiedProperties())
             {
                 EditorUtility.SetDirty(config);
@@ -65,7 +69,9 @@ namespace Gameplay.View
             if (_preview.ShowCollider && collider != null)
                 EditCollider(config, collider);
 
-            if (_preview.ShowTrajectory && config is ArcProjectileConfig arc)
+            if (_preview.ShowTrajectory &&
+                config is ArcProjectileConfig arc &&
+                !config.WeaponType.UsesOrbitAttack())
                 EditTrajectoryRadius(arc);
         }
 

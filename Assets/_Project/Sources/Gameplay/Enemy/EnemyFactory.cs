@@ -26,6 +26,7 @@ namespace Gameplay.Enemy
         private readonly Stash<ViewComponent> _viewStash;
         private readonly Stash<AnimatedCreatureComponent> _animatedCreatureStash;
         private readonly Stash<EnemyViewComponent> _enemyViewStash;
+        private readonly Stash<EnemyDeathTimeScaleComponent> _deathTimeScaleStash;
 
         public EnemyFactory(
             World world,
@@ -47,6 +48,7 @@ namespace Gameplay.Enemy
             _animatedCreatureStash =
                 world.GetStash<AnimatedCreatureComponent>();
             _enemyViewStash = world.GetStash<EnemyViewComponent>();
+            _deathTimeScaleStash = world.GetStash<EnemyDeathTimeScaleComponent>();
 
             InitializeConfigs();
         }
@@ -78,6 +80,15 @@ namespace Gameplay.Enemy
             view.SetEntity(entity);
 
             _enemyTagStash.Set(entity, new EnemyTag());
+
+            if (config.DeathTimeScaleDuration > 0f && config.DeathTimeScale > 0f && config.DeathTimeScale != 1f)
+            {
+                _deathTimeScaleStash.Set(entity, new EnemyDeathTimeScaleComponent
+                {
+                    Multiplier = config.DeathTimeScale,
+                    RealSeconds = config.DeathTimeScaleDuration
+                });
+            }
 
             _creatureFactory.CreateCommonComponents(
                 entity,

@@ -1,0 +1,479 @@
+fileFormatVersion: 2
+guid: 91cb63b40f4564a418db471376137246
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 18.6046505
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 977250566d6216c40800000000000000
+      internalID: 5503722921883150201
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_01
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 931d0b55d98f74b40800000000000000
+      internalID: 5424577630822256953
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_02
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91ef5ce0b7523c640800000000000000
+      internalID: 5098960413572595225
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_03
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 528
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46cfb6761e1dbfc40800000000000000
+      internalID: 5547258132069874788
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f18c26769c1f9aa40800000000000000
+      internalID: 5380097077196015647
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_05
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa622e65b2e340140800000000000000
+      internalID: 4684937868234335914
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_06
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f542137c5d96a5340800000000000000
+      internalID: 4853307915335967839
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_07
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 352
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b46cce616eb580640800000000000000
+      internalID: 5046384426253862475
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c150db240655b8640800000000000000
+      internalID: 5083250476342641948
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_09
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 055f5f7fc18f62f40800000000000000
+      internalID: 5703518781414176080
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_10
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d66c8e25c71a0c040800000000000000
+      internalID: 4665906769294837357
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_11
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 176
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ad807641e2c2e40800000000000000
+      internalID: 5632927899096504915
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cbcead7db0acd640800000000000000
+      internalID: 5106132813249170368
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_13
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dbc85b9c466b7d40800000000000000
+      internalID: 5583168642265697234
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_14
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbb7cb3d76932f040800000000000000
+      internalID: 4679866080888126396
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ElectricRifleProjectileFlight_15
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 0
+        width: 284
+        height: 176
+      alignment: 9
+      pivot: {x: 0.669014096, y: 0.482954532}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74202fdc1a273ce40800000000000000
+      internalID: 5675505994687447623
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      ElectricRifleProjectileFlight_00: 5503722921883150201
+      ElectricRifleProjectileFlight_01: 5424577630822256953
+      ElectricRifleProjectileFlight_02: 5098960413572595225
+      ElectricRifleProjectileFlight_03: 5547258132069874788
+      ElectricRifleProjectileFlight_04: 5380097077196015647
+      ElectricRifleProjectileFlight_05: 4684937868234335914
+      ElectricRifleProjectileFlight_06: 4853307915335967839
+      ElectricRifleProjectileFlight_07: 5046384426253862475
+      ElectricRifleProjectileFlight_08: 5083250476342641948
+      ElectricRifleProjectileFlight_09: 5703518781414176080
+      ElectricRifleProjectileFlight_10: 4665906769294837357
+      ElectricRifleProjectileFlight_11: 5632927899096504915
+      ElectricRifleProjectileFlight_12: 5106132813249170368
+      ElectricRifleProjectileFlight_13: 5583168642265697234
+      ElectricRifleProjectileFlight_14: 4679866080888126396
+      ElectricRifleProjectileFlight_15: 5675505994687447623
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -15,15 +15,16 @@ MonoBehaviour:
   CyclesPerAttack: 1
   ShotsPerCycle: 1
   MaxCyclesPerAttack: 4
-  MaxShotsPerCycle: 1
+  MaxShotsPerCycle: 3
   Pierce: 0
   MaxRicochets: 0
   CycleInterval: 0.1
-  ShotInterval: 0
+  ShotInterval: 0.1
   Damage: 16
   AttackCooldown: 1.5
   DistanceFromSource: 0.45
   ProjectileScale: 1
+  ScaleAttackGeometryWithProjectile: 1
   Trajectory:
     Duration: 0.2
     FlightDistance: 3.5
@@ -31,7 +32,7 @@ MonoBehaviour:
     ZigZagAmplitude: 0.3
     ZigZagFrequency: 8
   Pattern:
-    SpreadAngle: 0
+    SpreadAngle: 24
     RandomDirectionFallback: 1
     SelectTargetPerCycle: 0
   HomingEnabled: 0

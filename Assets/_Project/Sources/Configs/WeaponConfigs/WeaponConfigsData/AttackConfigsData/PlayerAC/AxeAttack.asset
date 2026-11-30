@@ -22,8 +22,10 @@ MonoBehaviour:
   ShotInterval: 0
   Damage: 10
   AttackCooldown: 2
-  DistanceFromSource: 0.45
+  DistanceFromSource: 0.7
   ProjectileScale: 1
+  ScaleAttackGeometryWithProjectile: 1
+  ScaleAttackGeometryWithProjectile: 1
   Trajectory:
     Duration: 0.35
     FlightDistance: 0

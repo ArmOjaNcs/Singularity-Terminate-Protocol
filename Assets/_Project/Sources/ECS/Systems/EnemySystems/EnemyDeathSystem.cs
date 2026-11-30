@@ -1,3 +1,4 @@
+using Core.Game;
 using ECS.CommonComponents;
 using ECS.EnemyComponents;
 using ECS.ViewComponents;
@@ -10,6 +11,7 @@ namespace ECS.EnemySystems
 {
     public sealed class EnemyDeathSystem : ISystem
     {
+        private readonly BattleTime _battleTime;
         public World World { get; set; }
 
         private Filter _filter;
@@ -22,6 +24,12 @@ namespace ECS.EnemySystems
         private Stash<PositionComponent> _positionStash;
         private Stash<StatsComponent> _statsStash;
         private Stash<BattleStatisticComponent> _battleStatsStash;
+        private Stash<EnemyDeathTimeScaleComponent> _deathTimeScaleStash;
+
+        public EnemyDeathSystem(BattleTime battleTime)
+        {
+            _battleTime = battleTime;
+        }
 
         public void OnAwake()
         {
@@ -39,6 +47,7 @@ namespace ECS.EnemySystems
             _positionStash = World.GetStash<PositionComponent>();
             _statsStash = World.GetStash<StatsComponent>();
             _battleStatsStash = World.GetStash<BattleStatisticComponent>();
+            _deathTimeScaleStash = World.GetStash<EnemyDeathTimeScaleComponent>();
         }
 
         public void OnUpdate(float deltaTime)
@@ -57,6 +66,12 @@ namespace ECS.EnemySystems
                     continue;
 
                 death.AnimationStarted = true;
+
+                if (_deathTimeScaleStash.Has(entity))
+                {
+                    EnemyDeathTimeScaleComponent effect = _deathTimeScaleStash.Get(entity);
+                    _battleTime.SetTemporaryScale(effect.Multiplier, effect.RealSeconds);
+                }
 
                 view.OnDeathPerformed -= OnDeathPerformed;
                 view.OnDeathPerformed += OnDeathPerformed;

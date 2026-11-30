@@ -11,6 +11,9 @@ namespace ProjectileConfigs
 
         public ProjectileConfig Get(WeaponType type)
         {
+            if (Projectiles == null)
+                return null;
+
             foreach (ProjectileConfig projectile in Projectiles)
             {
                 if (projectile != null && projectile.WeaponType == type)

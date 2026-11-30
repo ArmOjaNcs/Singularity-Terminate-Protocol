@@ -38,7 +38,7 @@ namespace Gameplay.View
             gameObject.SetActive(value);
         }
 
-        public void SetVisualEnabled(bool value)
+        public virtual void SetVisualEnabled(bool value)
         {
             if (Renderer != null)
                 Renderer.enabled = value;

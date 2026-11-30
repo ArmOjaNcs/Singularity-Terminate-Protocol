@@ -16,6 +16,7 @@ namespace Gameplay.WeaponTesting
         [SerializeField] private WeaponTestDummyConfig _config;
 
         private World _world;
+        private UnitTime _unitTime;
         private Entity _entity;
         private bool _created;
         private float _maxHealth;
@@ -47,6 +48,7 @@ namespace Gameplay.WeaponTesting
 
             _homePosition = transform.position;
             _world = World.Default;
+            _unitTime = new UnitTime(_world);
             _entity = _world.CreateEntity();
             _created = true;
 
@@ -95,7 +97,8 @@ namespace Gameplay.WeaponTesting
                 position.Position = Vector3.MoveTowards(
                     position.Position,
                     _homePosition,
-                    Mathf.Max(0f, _config.ReturnSpeed) * Time.deltaTime);
+                    Mathf.Max(0f, _config.ReturnSpeed) *
+                    _unitTime.GetMovementDeltaTime(_entity, Time.deltaTime));
             }
 
             if (_animatedView == null)

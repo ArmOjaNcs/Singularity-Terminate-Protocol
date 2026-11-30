@@ -37,14 +37,18 @@ namespace ECS.ProjectileSystems
                 ? _targetStash.Get(weapon).Target
                 : default;
 
-            foreach (Entity projectileEntity in projectiles)
+            for (int i = 0; i < projectiles.Length; i++)
             {
+                Entity projectileEntity = projectiles[i];
                 if (!_projectileStash.Has(projectileEntity))
                     continue;
 
-                Vector3 direction =
-                    _projectileStash.Get(projectileEntity).Direction;
+                ref ProjectileComponent projectile = ref _projectileStash.Get(projectileEntity);
+                Vector3 direction = projectile.Direction;
                 direction.z = 0f;
+                float spread = StraightProjectileCreator.GetSpreadAngle(attack.Pattern, i, projectiles.Length);
+                direction = StraightProjectileCreator.RotateDirection(direction, spread);
+                projectile.Direction = direction;
 
                 float angle = direction.sqrMagnitude > 0.0001f
                     ? Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg
@@ -62,7 +66,7 @@ namespace ECS.ProjectileSystems
                         Target = target,
                         Amplitude = attack.Trajectory.ZigZagAmplitude,
                         Frequency = attack.Trajectory.ZigZagFrequency,
-                        Phase = 0f,
+                        Phase = 2f * Mathf.PI * i / projectiles.Length,
                         ForwardDirection = direction.normalized
                     });
             }

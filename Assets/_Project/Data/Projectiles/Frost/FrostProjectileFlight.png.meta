@@ -1,0 +1,479 @@
+fileFormatVersion: 2
+guid: 8358a1177e1c23f439c9562527cfa905
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 444.705902
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FrostProjectileFlight_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 444
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a2cee9ce3a5d9f40800000000000000
+      internalID: 5736840726062219945
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_01
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 444
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec8b4ff4f42343340800000000000000
+      internalID: 4842550815555369166
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_02
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 444
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d6dc5f1f50b6dd40800000000000000
+      internalID: 5608864308531091160
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_03
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 444
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 145bd7ce953d94a40800000000000000
+      internalID: 5353042015279756609
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127e2068bb1cacb40800000000000000
+      internalID: 5461390509291530017
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_05
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 296
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2ee8f8dcb2f6c640800000000000000
+      internalID: 5100030520951631407
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_06
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 296
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a22ca847e839ac840800000000000000
+      internalID: 5245166956076253738
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_07
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 296
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4060e3d4272773340800000000000000
+      internalID: 4843465759508006404
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 148
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e43d7ffba896d440800000000000000
+      internalID: 4960319904088405224
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_09
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 148
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 352e10e5c9fdaf840800000000000000
+      internalID: 5258761377593549395
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_10
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 148
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1224e4679264ba240800000000000000
+      internalID: 4804010571413209633
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_11
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 148
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3633628467df0040800000000000000
+      internalID: 4616144969762289213
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 009d09219a1c6cf40800000000000000
+      internalID: 5748494906290133248
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_13
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 0
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 659996ff43c5acb40800000000000000
+      internalID: 5461278880833313110
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_14
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 0
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 012dca27b87804140800000000000000
+      internalID: 4701907043968930320
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FrostProjectileFlight_15
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 0
+        width: 284
+        height: 148
+      alignment: 9
+      pivot: {x: 0.654929578, y: 0.486486495}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c284c51af6791940800000000000000
+      internalID: 5267372055665607360
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      FrostProjectileFlight_00: 5736840726062219945
+      FrostProjectileFlight_01: 4842550815555369166
+      FrostProjectileFlight_02: 5608864308531091160
+      FrostProjectileFlight_03: 5353042015279756609
+      FrostProjectileFlight_04: 5461390509291530017
+      FrostProjectileFlight_05: 5100030520951631407
+      FrostProjectileFlight_06: 5245166956076253738
+      FrostProjectileFlight_07: 4843465759508006404
+      FrostProjectileFlight_08: 4960319904088405224
+      FrostProjectileFlight_09: 5258761377593549395
+      FrostProjectileFlight_10: 4804010571413209633
+      FrostProjectileFlight_11: 4616144969762289213
+      FrostProjectileFlight_12: 5748494906290133248
+      FrostProjectileFlight_13: 5461278880833313110
+      FrostProjectileFlight_14: 4701907043968930320
+      FrostProjectileFlight_15: 5267372055665607360
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

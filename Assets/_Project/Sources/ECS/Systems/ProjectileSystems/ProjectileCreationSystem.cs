@@ -1,4 +1,5 @@
 using ECS.AttackComponents;
+using ECS.CommonComponents;
 using ECS.ProjectileComponents;
 using ECS.WeaponComponents;
 using Scellecs.Morpeh;
@@ -15,6 +16,8 @@ namespace ECS.ProjectileSystems
         private Stash<ProjectileCreationRequestComponent> _requestStash;
         private Stash<ProjectileCreationComponent> _creationStash;
         private Stash<AttackStatusComponent> _attackStatusStash;
+        private Stash<WeaponComponent> _weaponStash;
+        private UnitTime _unitTime;
 
         private readonly ProjectileReleaseScheduler _releases;
 
@@ -41,10 +44,15 @@ namespace ECS.ProjectileSystems
             _requestStash = World.GetStash<ProjectileCreationRequestComponent>();
             _creationStash = World.GetStash<ProjectileCreationComponent>();
             _attackStatusStash = World.GetStash<AttackStatusComponent>();
+            _weaponStash = World.GetStash<WeaponComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
         {
+            if (deltaTime <= 0f)
+                return;
+
             foreach (Entity weapon in _requestFilter)
             {
                 _requestStash.Remove(weapon);
@@ -58,24 +66,19 @@ namespace ECS.ProjectileSystems
                 if (creation.IsInitialized || !attackStatus.IsAttacking)
                     continue;
 
-                _releases.Begin(weapon, deltaTime);
+                _releases.Begin(weapon, _unitTime.GetActionDeltaTime(_weaponStash.Get(weapon).Owner, deltaTime));
             }
 
             foreach (Entity weapon in _creationFilter)
             {
-                ref ProjectileCreationComponent creation =
-                    ref _creationStash.Get(weapon);
-
-                if (!creation.IsInitialized)
+                WeaponComponent weaponComponent = _weaponStash.Get(weapon);
+                if (!weaponComponent.Type.UsesSwordAttack() &&
+                    (!_creationStash.Get(weapon).IsInitialized || _attackStatusStash.Get(weapon).CreationFinished))
+                {
                     continue;
+                }
 
-                ref AttackStatusComponent attackStatus =
-                    ref _attackStatusStash.Get(weapon);
-
-                if (attackStatus.CreationFinished)
-                    continue;
-
-                _releases.Update(weapon, deltaTime);
+                _releases.Update(weapon, _unitTime.GetActionDeltaTime(weaponComponent.Owner, deltaTime));
             }
         }
 

@@ -11,5 +11,8 @@ namespace EnemyConfigs
         public MovePolicyType MovePolicy;
         public AttackPolicyType AttackPolicy;
         [Min(0f)] public float PreferredAttackDistance;
+        [Header("Death Time Scale")]
+        [Min(0.01f)] public float DeathTimeScale = 1f;
+        [Min(0f)] public float DeathTimeScaleDuration;
     }
 }

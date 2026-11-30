@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53e4892c4eeb58b4c9097e58712adab9, type: 3}
   m_Name: TurretAttack
   m_EditorClassIdentifier: 
-  CyclesPerAttack: 1
+  CyclesPerAttack: 2
   ShotsPerCycle: 5
-  MaxCyclesPerAttack: 4
+  MaxCyclesPerAttack: 3
   MaxShotsPerCycle: 12
   Pierce: 2
   MaxRicochets: 5

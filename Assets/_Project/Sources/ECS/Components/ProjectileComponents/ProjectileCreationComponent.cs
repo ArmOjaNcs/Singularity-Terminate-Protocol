@@ -9,6 +9,5 @@ namespace ECS.ProjectileComponents
         public int ShotsCreatedInCycle;
         public bool IsInitialized;
         public bool IsWaitingForCycle;
-        public bool IsComboRestart;
     }
 }

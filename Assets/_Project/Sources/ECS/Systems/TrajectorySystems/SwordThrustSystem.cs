@@ -1,5 +1,6 @@
 using ECS.CommonComponents;
 using ECS.ProjectileComponents;
+using ECS.WeaponComponents;
 using Scellecs.Morpeh;
 using UnityEngine;
 
@@ -15,7 +16,10 @@ namespace ECS.TrajectorySystems
         private Stash<PositionComponent> _positionStash;
         private Stash<RotationComponent> _rotationStash;
         private Stash<HitBoxComponent> _hitBoxStash;
+        private Stash<ProjectileHitComponent> _projectileHitStash;
         private Stash<PositionComponent> _ownerPositionStash;
+        private Stash<WeaponComponent> _weaponStash;
+        private UnitTime _unitTime;
 
         public void OnAwake()
         {
@@ -31,7 +35,10 @@ namespace ECS.TrajectorySystems
             _positionStash = World.GetStash<PositionComponent>();
             _rotationStash = World.GetStash<RotationComponent>();
             _hitBoxStash = World.GetStash<HitBoxComponent>();
+            _projectileHitStash = World.GetStash<ProjectileHitComponent>();
             _ownerPositionStash = World.GetStash<PositionComponent>();
+            _weaponStash = World.GetStash<WeaponComponent>();
+            _unitTime = new UnitTime(World);
         }
 
         public void OnUpdate(float deltaTime)
@@ -43,20 +50,27 @@ namespace ECS.TrajectorySystems
                 ref ProjectileComponent projectile =
                     ref _projectileStash.Get(entity);
 
-                if (projectile.CleanupRequested)
+                if (projectile.CleanupRequested || projectile.AttackCompletionReported)
                     continue;
 
-                thrust.CurrentTime += Mathf.Max(0f, deltaTime);
+                // Leave the endpoint active for collision checks before the next strike starts.
+                bool advanced = thrust.CanAdvanceSegment;
+                if (advanced)
+                {
+                    thrust.AdvanceSegment();
+                    _projectileHitStash.Get(entity).Records?.Clear();
+                }
+
+                bool wasWaitingAtEndpoint = !advanced && thrust.HasReachedSegmentEnd;
+                thrust.CurrentTime = _unitTime.AdvanceLaunchTimer(
+                    _weaponStash, projectile.Weapon, thrust.CurrentTime, Mathf.Max(0f, deltaTime));
                 if (thrust.CurrentTime < 0f)
                 {
                     projectile.CollisionEnabled = false;
                     continue;
                 }
 
-                projectile.CollisionEnabled = true;
-                float progress = thrust.Duration <= 0f
-                    ? 1f
-                    : Mathf.Clamp01(thrust.CurrentTime / thrust.Duration);
+                projectile.CollisionEnabled = !wasWaitingAtEndpoint;
                 Vector3 ownerOffset = Vector3.zero;
                 if (thrust.FollowOwner &&
                     _ownerPositionStash.Has(thrust.Owner))
@@ -71,9 +85,10 @@ namespace ECS.TrajectorySystems
                 Vector3 direction = segment.sqrMagnitude > 0.0001f
                     ? segment.normalized
                     : Vector3.right;
+                projectile.Direction = direction;
 
                 _positionStash.Get(entity).Position =
-                    Vector3.Lerp(startPosition, endPosition, progress);
+                    Vector3.Lerp(startPosition, endPosition, thrust.Progress);
 
                 float angle = Mathf.Atan2(direction.y, direction.x) *
                               Mathf.Rad2Deg;

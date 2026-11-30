@@ -56,7 +56,7 @@ namespace ECS.TrajectorySystems
                 if (_flightStash.Get(entity).IsAwaitingLaunch)
                 {
                     if (projectile.CurrentLifetime < -ProjectileReleaseScheduler.BurstTimingTolerance ||
-                        !_secondaryProjectiles.TryLaunchArmageddonGrenade(entity))
+                        !_secondaryProjectiles.TryLaunchGrenade(entity))
                     {
                         continue;
                     }

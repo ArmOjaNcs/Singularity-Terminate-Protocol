@@ -6,9 +6,10 @@ namespace ECS.AttackComponents
     public struct TrajectoryComponent : IComponent
     {
         public float Duration;
-        public float Revolutions;
         public float FlightDistance;
         public float FlightDistanceTolerance;
+        public float? GrenadeArcOffset;
+        public float? FixedGrenadeArcLength;
         public float ZigZagAmplitude;
         public float ZigZagFrequency;
         public float ShakeAmplitude;

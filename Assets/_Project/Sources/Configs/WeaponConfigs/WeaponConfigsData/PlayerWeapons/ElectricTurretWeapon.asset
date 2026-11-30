@@ -17,8 +17,6 @@ MonoBehaviour:
   Effects:
   - {fileID: 11400000, guid: 6de298fe06af450aa104c9ba991b43c4, type: 2}
   DeploymentCooldown: 4
-  Lifetime: 10
-  MaxActiveTurrets: 2
   PlacementDistance: 1.35
   TurnStepDuration: 0.085
   BaseSprite: {fileID: 21100000, guid: e7496650af1e49e5904f712a94852c8b, type: 3}

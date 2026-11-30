@@ -12,6 +12,7 @@ namespace Gameplay.View
         protected Coroutine PauseableRoutine;
         protected Action OnComplete;
         protected bool IsPaused;
+        private float _timeScale = 1f;
 
         private protected virtual void OnDisable()
         {
@@ -24,7 +25,7 @@ namespace Gameplay.View
                 return;
 
             IsPaused = false;
-            SetAnimatorSpeed(1f);
+            ApplyAnimatorSpeed();
         }
 
         public void Pause()
@@ -33,15 +34,24 @@ namespace Gameplay.View
                 return;
 
             IsPaused = true;
-            SetAnimatorSpeed(0);
+            ApplyAnimatorSpeed();
         }
 
         public virtual void ResetAnimator() { }
 
-        protected void SetAnimatorSpeed(float speed)
+        internal void SetTimeScale(float multiplier)
         {
-            speed = Mathf.Clamp01(speed);
-            Animator.speed = speed;
+            if (_timeScale == multiplier)
+                return;
+
+            _timeScale = multiplier;
+            ApplyAnimatorSpeed();
+        }
+
+        protected void ApplyAnimatorSpeed()
+        {
+            if (Animator != null)
+                Animator.speed = IsPaused ? 0f : _timeScale;
         }
 
         protected void StartViewRoutine(string stateName, float clipTime)
@@ -140,7 +150,7 @@ namespace Gameplay.View
                     continue;
                 }
 
-                elapsedTime += Time.deltaTime;
+                elapsedTime += Time.deltaTime * _timeScale;
                 OnRoutineIteration(elapsedTime, duration);
                 yield return null;
             }

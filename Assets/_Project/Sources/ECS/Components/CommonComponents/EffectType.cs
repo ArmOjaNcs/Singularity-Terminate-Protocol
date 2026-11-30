@@ -9,5 +9,6 @@ namespace ECS.CommonComponents
         Burn = 3,
         Twist = 4,
         Shock = 5,
+        Frost = 6,
     }
 }

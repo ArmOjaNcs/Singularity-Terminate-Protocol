@@ -1,22 +1,9 @@
-using Scellecs.Morpeh;
 using System.Collections.Generic;
+using Scellecs.Morpeh;
 using UnityEngine;
 
 namespace ECS.AttackComponents
 {
-    public struct SwordAttackCycleState
-    {
-        public int SequenceId;
-        public int CycleIndex;
-        // Cardinal sword orientation before the thrust's diagonal tilt.
-        public int SwordFacingSector;
-        public int LastProjectileSwingIndex;
-        public Vector3 LastProjectileEndPosition;
-        public bool HasLastProjectileEndPosition;
-        public Entity PendingRicochetTarget;
-        public bool HasPendingRicochet;
-    }
-
     public struct AttackSequenceComponent : IComponent
     {
         public int Id;
@@ -25,19 +12,10 @@ namespace ECS.AttackComponents
         public Entity AttackTarget;
         public Vector3 FallbackDirection;
         public bool HasFallbackDirection;
-        public int UsedSectorMask;
-        public int AssignedSectorCycle;
-        public int AssignedSectorIndex;
-        public bool AxeSweepClockwise;
-        public bool HasAxeSweepDirection;
-        public int SwordStartSector;
-        public bool HasSwordStartSector;
+        public bool OrbitClockwise;
+        public bool HasOrbitDirection;
+        public bool OrbitDirectionAssigned;
         public int SwordUsedSectorMask;
-        public bool SwordMainSeriesFinished;
-        public bool SwordRicochetCycle;
-        public Vector3 SwordRicochetOrigin;
-        // Keeps each Cycle's ricochet target and endpoint tied to that Cycle.
-        public List<SwordAttackCycleState> SwordCycles;
         public List<Entity> VisitedTargets;
         public int ReleasesCreated;
         public int OutstandingProjectiles;
@@ -45,5 +23,41 @@ namespace ECS.AttackComponents
         public bool RicochetPending;
         public Entity PendingTarget;
         public List<Entity> PendingRicochetTargets;
+
+        // Earlier series can still ricochet after a new attack starts.
+        internal List<SwordAttackSeries> SwordSeries;
+
+        internal SwordAttackSeries FindSwordSeries(int id)
+        {
+            if (SwordSeries != null)
+            {
+                for (int i = SwordSeries.Count - 1; i >= 0; i--)
+                {
+                    if (SwordSeries[i].Id == id)
+                        return SwordSeries[i];
+                }
+            }
+
+            return null;
+        }
+    }
+
+    internal struct SwordAttackCycleState
+    {
+        public Entity Projectile;
+        public bool HasPendingRicochet;
+    }
+
+    internal sealed class SwordAttackSeries
+    {
+        public readonly int Id;
+        public readonly List<SwordAttackCycleState> Cycles = new();
+        public bool MainReleasesFinished;
+        public int RicochetsCount;
+
+        public SwordAttackSeries(int id)
+        {
+            Id = id;
+        }
     }
 }

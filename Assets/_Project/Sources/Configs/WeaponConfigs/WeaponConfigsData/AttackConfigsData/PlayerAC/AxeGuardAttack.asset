@@ -12,21 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53e4892c4eeb58b4c9097e58712adab9, type: 3}
   m_Name: AxeGuardAttack
   m_EditorClassIdentifier:
-  CyclesPerAttack: 1
-  ShotsPerCycle: 6
-  MaxCyclesPerAttack: 1
-  MaxShotsPerCycle: 6
+  CyclesPerAttack: 6
+  ShotsPerCycle: 4
+  MaxCyclesPerAttack: 6
+  MaxShotsPerCycle: 4
   Pierce: 1
   MaxRicochets: 0
   CycleInterval: 0
   ShotInterval: 0
   Damage: 10
   AttackCooldown: 2
-  DistanceFromSource: 0
+  DistanceFromSource: 2
   ProjectileScale: 1
+  ScaleAttackGeometryWithProjectile: 1
+  ScaleAttackGeometryWithProjectile: 1
   Trajectory:
-    Duration: 2
-    Revolutions: 2
+    Duration: 0.5
     FlightDistance: 0
     FlightDistanceTolerance: 0
     ZigZagAmplitude: 0
