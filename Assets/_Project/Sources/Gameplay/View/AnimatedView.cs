@@ -6,17 +6,20 @@ namespace Gameplay.View
 {
     public class AnimatedView : EntityView
     {
+        private const float StateEntryTimeout = 5f;
+
         [SerializeField] protected Animator Animator;
 
         protected Coroutine ViewRoutine;
         protected Coroutine PauseableRoutine;
-        protected Action OnComplete;
         protected bool IsPaused;
         private float _timeScale = 1f;
 
         private protected virtual void OnDisable()
         {
             StopAllCoroutines();
+            ViewRoutine = null;
+            PauseableRoutine = null;
         }
 
         public void Play()
@@ -54,10 +57,10 @@ namespace Gameplay.View
                 Animator.speed = IsPaused ? 0f : _timeScale;
         }
 
-        protected void StartViewRoutine(string stateName, float clipTime)
+        protected void StartViewRoutine(string stateName, float clipTime, Action completed, Action unavailable)
         {
             ViewRoutine = StartCoroutineSafe(
-                CallUponClipCompleted(stateName, clipTime), ref ViewRoutine);
+                WaitForClip(stateName, clipTime, completed, unavailable), ref ViewRoutine);
         }
 
         protected void StartPauseableRoutine(float duration)
@@ -98,7 +101,6 @@ namespace Gameplay.View
                 PauseableRoutine = null;
             }
 
-            OnComplete = null;
         }
 
         protected virtual void OnRoutineStart() { }
@@ -120,21 +122,42 @@ namespace Gameplay.View
             return coroutine;
         }
 
-        private IEnumerator CallUponClipCompleted(string stateName, float clipTime)
+        private IEnumerator WaitForClip(string stateName, float clipTime, Action completed, Action unavailable)
         {
             const int layerIndex = 0;
             clipTime = Mathf.Clamp01(clipTime);
 
-            while (!Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName))
-                yield return null;
+            float elapsedTime = 0f;
+            while (CanReadAnimatorState() && !Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName))
+            {
+                if (elapsedTime >= StateEntryTimeout)
+                {
+                    unavailable();
+                    yield break;
+                }
 
-            while (Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName) &&
+                if (!IsPaused)
+                    elapsedTime += Time.deltaTime * _timeScale;
+
+                yield return null;
+            }
+
+            while (CanReadAnimatorState() &&
+                   Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName) &&
                    Animator.GetCurrentAnimatorStateInfo(layerIndex).normalizedTime < clipTime)
             {
                 yield return null;
             }
 
-            OnComplete();
+            if (CanReadAnimatorState())
+                completed();
+            else
+                unavailable();
+        }
+
+        private bool CanReadAnimatorState()
+        {
+            return Animator != null && Animator.isActiveAndEnabled && Animator.runtimeAnimatorController != null;
         }
 
         private IEnumerator UpdateRoutine(float duration)

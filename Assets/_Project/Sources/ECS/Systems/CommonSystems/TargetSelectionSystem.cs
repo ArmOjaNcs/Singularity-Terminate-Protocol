@@ -8,6 +8,7 @@ using Gameplay;
 using Gameplay.Spatial;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.DamageableComponents;
 
 namespace ECS.CommonSystems
 {
@@ -88,7 +89,8 @@ namespace ECS.CommonSystems
                     RicochetPolicyType.AttackSeries &&
                     sequence.LockedTarget != default)
                 {
-                    if (CommonFunctions.IsValidTarget(sequence.LockedTarget, attack.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter) &&
+                    if (AttackTargetRules.IsValidTarget(
+                            sequence.LockedTarget, attack.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter) &&
                         _positionStash.Has(sequence.LockedTarget) &&
                         _hitBoxStash.Has(sequence.LockedTarget))
                     {
@@ -149,7 +151,7 @@ namespace ECS.CommonSystems
                 }
 
                 if ((enemiesOnly && !_enemyFilter.Has(candidate)) ||
-                    !CommonFunctions.IsValidTarget(candidate, targetType, _damageableFilter, _enemyFilter, _playerFilter))
+                    !AttackTargetRules.IsValidTarget(candidate, targetType, _damageableFilter, _enemyFilter, _playerFilter))
                     continue;
 
                 if (!_positionStash.Has(candidate) ||

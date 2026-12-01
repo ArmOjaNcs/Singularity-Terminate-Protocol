@@ -269,8 +269,7 @@ namespace ECS.ProjectileSystems
                 ? Mathf.Min(attack.EffectiveCycles, 1)
                 : attack.EffectiveCycles;
             creation.ElapsedTime = attack.CycleInterval;
-            attackStatus.IsAttacking = true;
-            attackStatus.CreationFinished = false;
+            attackStatus.ResumeCreation();
 
             if (_targetStash.Has(weapon))
                 _targetStash.Get(weapon).Target = nextTarget;
@@ -287,7 +286,7 @@ namespace ECS.ProjectileSystems
             if (sequence.PendingRicochetTargets != null)
                 sequence.PendingRicochetTargets.Clear();
             _creationStash.Get(weapon) = default;
-            _attackStatusStash.Get(weapon).CreationFinished = true;
+            _attackStatusStash.Get(weapon).CompleteCreation();
         }
 
         private void CancelProjectiles(Entity weapon, int sequenceId)

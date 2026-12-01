@@ -4,6 +4,7 @@ using ECS.EnemyComponents;
 using ECS.ProjectileComponents;
 using ECS.WeaponComponents;
 using Scellecs.Morpeh;
+using ECS.DamageableComponents;
 
 namespace ECS.CommonSystems
 {

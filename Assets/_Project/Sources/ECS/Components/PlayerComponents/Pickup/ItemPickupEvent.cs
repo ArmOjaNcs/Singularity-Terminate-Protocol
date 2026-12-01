@@ -1,6 +1,6 @@
 using Scellecs.Morpeh;
 
-public struct ItemPickupEvent : IComponent
+namespace ECS.PlayerComponents
 {
     public Entity LooterEntity;
     public ItemTypes ItemType;

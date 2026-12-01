@@ -4,11 +4,11 @@ using Configs;
 using Core.Game;
 using DamageableConfigs;
 using ECS.CommonComponents;
-using ECS.PlayerComponents;
 using ECS.ViewComponents;
 using Gameplay.View;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.DamageableComponents;
 
 namespace Gameplay.Items
 {

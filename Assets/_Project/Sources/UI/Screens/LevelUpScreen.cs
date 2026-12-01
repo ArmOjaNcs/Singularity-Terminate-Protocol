@@ -1,9 +1,9 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using ECS.PlayerComponents;
 using UnityEngine;
 using Zenject;
+using Core.Services.Upgrade;
 
 namespace UI
 {
@@ -22,7 +22,6 @@ namespace UI
         [SerializeField] private float _delayBetweenCards = 0.1f;
         [SerializeField] private float _scaleFactor = 0.9f;
 
-        private Vector2 _centerPosition = Vector2.zero;
         private Tween _activeTween;
 
         private PlayerInventoryComponent _inventory;
@@ -56,7 +55,7 @@ namespace UI
 
             gameObject.SetActive(true);
 
-            var states = _generator.GenerateSelection(_inventory, _isLuckyStrike);
+            var upgradeStates = _generator.GenerateSelection(_inventory, _isLuckyStrike);
 
             for (int i = 0; i < states.Count; i++)
             {
@@ -83,16 +82,13 @@ namespace UI
 
             float startX = Screen.width + (_rectTransform.rect.width / 2f);
 
-            _rectTransform.anchoredPosition = new Vector2(startX, _centerPosition.y);
+            _rectTransform.anchoredPosition = new Vector2(startX, 0f);
             _rectTransform.gameObject.SetActive(true);
 
-            _activeTween = _rectTransform.DOAnchorPos(_centerPosition, _duration)
+            _activeTween = _rectTransform.DOAnchorPos(Vector2.zero, _duration)
                 .SetEase(_easeType)
                 .SetUpdate(true)
-                .OnComplete(() =>
-                {
-                    AnimateItems();
-                });
+                .OnComplete(AnimateItems);
         }
 
         private void AnimateItems()

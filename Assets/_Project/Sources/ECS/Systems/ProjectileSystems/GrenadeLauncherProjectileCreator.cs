@@ -9,6 +9,7 @@ using Gameplay.Spatial;
 using ProjectileConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.DamageableComponents;
 
 namespace ECS.ProjectileSystems
 {
@@ -144,7 +145,7 @@ namespace ECS.ProjectileSystems
                     _deathStash.Has(candidate) ||
                     !_positionStash.Has(candidate) ||
                     !_hitBoxStash.Has(candidate) ||
-                    !CommonFunctions.IsValidTarget(
+                    !AttackTargetRules.IsValidTarget(
                         candidate, targetTypes, _damageableStash, _enemyStash, _playerStash))
                 {
                     continue;

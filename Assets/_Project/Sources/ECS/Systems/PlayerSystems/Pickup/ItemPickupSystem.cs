@@ -1,7 +1,6 @@
 using System;
 using DG.Tweening;
 using ECS.PlayerComponents;
-using ECS.PlayerSystems;
 using ECS.ViewComponents;
 using Gameplay.Items;
 using Gameplay.View;
@@ -9,25 +8,27 @@ using LootConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
 
-public sealed class ItemPickupSystem : ISystem
+namespace ECS.PlayerSystems
 {
-    private Filter _filter;
-    private Stash<ItemPickupComponent> _itemPickupStash;
-    private Stash<ItemPickupEvent> _pickupEventStash;
+    public sealed class ItemPickupSystem : ISystem
+    {
+        private Filter _filter;
+        private Stash<ItemPickupComponent> _itemPickupStash;
+        private Stash<ItemPickupEvent> _pickupEventStash;
 
-    private Stash<ItemViewComponent> _itemViewStash;
-    private Stash<PlayerViewComponent> _playerViewStash;
+        private Stash<ItemViewComponent> _itemViewStash;
+        private Stash<PlayerViewComponent> _playerViewStash;
 
     private Stash<AddExperienceEvent> _addXpStash;
     private Stash<ChestPickupEvent> _chestPickupStash;
     private LootFactory _lootFactory;
 
-    public ItemPickupSystem(LootFactory lootFactory)
-    {
-        _lootFactory = lootFactory;
-    }
+        public ItemPickupSystem(LootFactory lootFactory)
+        {
+            _lootFactory = lootFactory;
+        }
 
-    public World World { get; set; }
+        public World World { get; set; }
 
     public void OnAwake()
     {
@@ -38,36 +39,35 @@ public sealed class ItemPickupSystem : ISystem
         _playerViewStash = World.GetStash<PlayerViewComponent>();
         _itemViewStash = World.GetStash<ItemViewComponent>();
 
-        _filter = World.Filter
-            .With<ItemPickupComponent>()
-            .With<ItemPickupEvent>()
-            .Build();
-    }
+            _filter = World.Filter
+                .With<ItemPickupComponent>()
+                .With<ItemPickupEvent>()
+                .Build();
+        }
 
-    public void OnUpdate(float deltaTime)
-    {
-        foreach (var itemEntity in _filter)
+        public void OnUpdate(float deltaTime)
         {
-            ref var item = ref _itemPickupStash.Get(itemEntity);
-            ref var pickupEvent = ref _pickupEventStash.Get(itemEntity);
-
-            Entity looter = pickupEvent.LooterEntity;
-
-            if (World.IsDisposed(looter) || World.IsDisposed(itemEntity) || item.IsPickedUp == true)
+            foreach (var itemEntity in _filter)
             {
-                _pickupEventStash.Remove(itemEntity);
-                continue;
-            }
+                ref var item = ref _itemPickupStash.Get(itemEntity);
+                ref var pickupEvent = ref _pickupEventStash.Get(itemEntity);
 
-            item.IsPickedUp = true;
+                Entity looter = pickupEvent.LooterEntity;
+
+                if (World.IsDisposed(looter) || World.IsDisposed(itemEntity) || item.IsPickedUp == true)
+                {
+                    _pickupEventStash.Remove(itemEntity);
+                    continue;
+                }
+
+                item.IsPickedUp = true;
 
             AnimatePickup(itemEntity, looter, item.Config);
         }
-    }
 
-    public void Dispose()
-    {
-    }
+        public void Dispose()
+        {
+        }
 
     private void AnimatePickup(Entity itemEntity, Entity looter, LootDropItem item)
     {
@@ -81,31 +81,27 @@ public sealed class ItemPickupSystem : ISystem
         Vector3 itemPosition = itemTransform.position;
         Vector3 bounceDirection = targetTransform.right;
 
-        bounceDirection.y = 0.6f;
+            bounceDirection.y = 0.6f;
 
-        float bounceDistance = 1.5f;
-        Vector3 bounceTarget = itemTransform.position + (bounceDirection * bounceDistance);
+            float bounceDistance = 1.5f;
+            Vector3 bounceTarget = itemTransform.position + (bounceDirection * bounceDistance);
 
-        itemTransform.DOMove(bounceTarget, 0.25f)
-            .SetTarget(itemTransform)
-            .SetEase(Ease.OutQuad)
-            .OnComplete(() =>
-            {
-                float progress = 0f;
-                Vector3 startPosition = itemTransform.position;
-                Tweener flyTween = DOTween.To(() => progress, x => progress = x, 1f, 0.4f)
-                                    .SetTarget(itemTransform)
-                                    .SetEase(Ease.InQuad);
-
-                flyTween.OnUpdate(() =>
+            itemTransform.DOMove(bounceTarget, 0.25f)
+                .SetTarget(itemTransform)
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() =>
                 {
-                    if (targetTransform != null && flyTween != null)
-                        itemTransform.position = Vector3.Lerp(startPosition, targetTransform.position, progress);
-                });
+                    float progress = 0f;
+                    Vector3 startPosition = itemTransform.position;
+                    Tweener flyTween = DOTween.To(() => progress, x => progress = x, 1f, 0.4f)
+                                        .SetTarget(itemTransform)
+                                        .SetEase(Ease.InQuad);
 
-                itemTransform.DOScale(Vector3.zero, 0.4f)
-                    .SetTarget(itemTransform)
-                    .SetEase(Ease.InQuad);
+                    flyTween.OnUpdate(() =>
+                    {
+                        if (targetTransform != null && flyTween != null)
+                            itemTransform.position = Vector3.Lerp(startPosition, targetTransform.position, progress);
+                    });
 
                 _ = flyTween.OnComplete(() =>
                 {
@@ -130,7 +126,7 @@ public sealed class ItemPickupSystem : ISystem
                             }
                             else
                             {
-                                throw new ArgumentNullException($"РќРµ СѓРєР°Р·Р°РЅРѕ РєРѕР»-РІРѕ РѕРїС‹С‚Р° РґР»СЏ {itemEntity}");
+                                throw new ArgumentNullException($"Не указано кол-во опыта для {itemEntity}");
                             }
                         }
 
@@ -149,6 +145,6 @@ public sealed class ItemPickupSystem : ISystem
                     if (World.IsDisposed(itemEntity) == false)
                         World.RemoveEntity(itemEntity);
                 });
-            });
+        }
     }
 }

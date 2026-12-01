@@ -1,4 +1,3 @@
-using Configs;
 using Core.Game;
 using Core.Services;
 using ECS.CommonComponents;

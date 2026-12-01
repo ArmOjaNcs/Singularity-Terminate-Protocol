@@ -9,6 +9,7 @@ using Gameplay.View;
 using LootConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.PlayerComponents;
 
 namespace Gameplay.Items
 {
@@ -56,7 +57,7 @@ namespace Gameplay.Items
 
             if (lootList == null)
             {
-                Debug.Log($"Не указаны предметы дропа с врага {enemyType}");
+                Debug.LogWarning($"Не указаны предметы дропа с врага {enemyType}");
                 return;
             }
 

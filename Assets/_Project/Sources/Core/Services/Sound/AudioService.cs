@@ -87,7 +87,7 @@ namespace Core.Services
             var sound = _sounds.Find(s => s.Type == type);
 
             if (sound.Clip == null)
-                Debug.Log($"AudioClip для звука {type} не назначен в инспекторе префаба!");
+                Debug.LogWarning($"AudioClip для звука {type} не назначен в инспекторе префаба.", this);
 
             return sound.Clip;
         }

@@ -1,5 +1,4 @@
 using ECS.CommonComponents;
-using EffectComponents;
 
 namespace EffectComponents
 {

@@ -15,17 +15,19 @@ namespace ECS.WeaponSystems
         private readonly ProjectileDatabase _database;
         private readonly Transform _container;
         private readonly NavigationGrid _navigation;
+        private readonly ProjectileViewport _viewport;
         private readonly SecondaryProjectileSpawner _secondaryProjectiles;
 
         public ProjectileReleaseScheduler Releases { get; }
 
         public WeaponCombatSystems(World world, ProjectileDatabase database, Transform container, SpatialGrid grid,
-            NavigationGrid navigation)
+            NavigationGrid navigation, ProjectileViewport viewport)
         {
             _grid = grid;
             _database = database;
             _container = container;
             _navigation = navigation;
+            _viewport = viewport;
             var factory = new ProjectileFactory(world, database, container, grid);
             Releases = new ProjectileReleaseScheduler(world, factory);
             _secondaryProjectiles = new SecondaryProjectileSpawner(world, factory);
@@ -43,7 +45,7 @@ namespace ECS.WeaponSystems
         {
             systems.AddSystem(new ProjectileCreationSystem(Releases));
             systems.AddSystem(new StraightTrajectorySystem());
-            systems.AddSystem(new ShrapnelFragmentFlightSystem());
+            systems.AddSystem(new ShrapnelFragmentFlightSystem(_viewport));
             systems.AddSystem(new ElectricTrajectorySystem(_grid));
             systems.AddSystem(new ArcTrajectorySystem());
             systems.AddSystem(new SwordThrustSystem());
@@ -58,7 +60,7 @@ namespace ECS.WeaponSystems
 
         public void AddProjectileHits(SystemsGroup systems)
         {
-            systems.AddSystem(new ProjectileCollisionCheckSystem(_grid, _secondaryProjectiles));
+            systems.AddSystem(new ProjectileCollisionCheckSystem(_grid, _secondaryProjectiles, _viewport));
             systems.AddSystem(new ProjectileLifeTimeSystem());
         }
 

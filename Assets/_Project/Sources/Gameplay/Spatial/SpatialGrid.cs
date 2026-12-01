@@ -6,6 +6,8 @@ namespace Gameplay.Spatial
 {
     public sealed class SpatialGrid
     {
+        internal const float DefaultCellSize = 0.5f;
+
         private readonly float _cellSize;
         private readonly float _inverseCellSize;
 
@@ -103,19 +105,13 @@ namespace Gameplay.Spatial
             return Mathf.FloorToInt(position * _inverseCellSize);
         }
 
-        private int GetCellKey(Vector3 position)
-        {
-            int x = GetCellCoordinate(position.x);
-            int y = GetCellCoordinate(position.y);
-
-            return GetCellKey(x, y);
-        }
-
         private int GetCellKey(int x, int y)
         {
             unchecked
             {
-                return (x * 73856093) ^ (y * 19349663);
+                const int horizontalHashMultiplier = 73856093;
+                const int verticalHashMultiplier = 19349663;
+                return (x * horizontalHashMultiplier) ^ (y * verticalHashMultiplier);
             }
         }
     }

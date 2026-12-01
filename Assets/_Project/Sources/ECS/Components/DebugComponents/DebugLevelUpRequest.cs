@@ -1,7 +1,10 @@
 using Scellecs.Morpeh;
 
-[System.Serializable]
-public struct DebugLevelUpRequest : IComponent
+namespace ECS.DebugComponents
 {
-    public int Amount;
+    [System.Serializable]
+    public struct DebugLevelUpRequest : IComponent
+    {
+        public int Amount;
+    }
 }

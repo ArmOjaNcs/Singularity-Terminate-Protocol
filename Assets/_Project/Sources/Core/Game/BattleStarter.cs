@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Cinemachine;
 using Core.Services;
 using DamageableConfigs;
 using ECS.CommonComponents;
@@ -9,7 +8,6 @@ using ECS.DamageableItemSystems;
 using ECS.DamageSystems;
 using ECS.DebugSystems;
 using ECS.EnemySystems;
-using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ProjectileSystems;
 using ECS.WeaponSystems;
@@ -19,15 +17,14 @@ using Gameplay.Items;
 using Gameplay.Navigation;
 using Gameplay.Player;
 using Gameplay.Spatial;
-using Gameplay.View;
 using LootConfigs;
 using PlayerConfigs;
 using ProjectileConfigs;
 using Scellecs.Morpeh;
-using UI;
 using UnityEngine;
 using UpgradeConfigs;
 using Zenject;
+using ECS.BattleSystems;
 
 namespace Core.Game
 {
@@ -53,10 +50,8 @@ namespace Core.Game
         private Transform _lootContainer;
         private Transform _damageableContainer;
 
-        private CinemachineVirtualCamera _camera;
-        private PolygonCollider2D _cameraBounds;
-
         private World _world;
+        private BattlePresentation _presentation;
         private SystemsGroup _gameplaySystems;
         private SpatialGrid _spatialGrid;
         private BattleTime _battleTime;
@@ -72,7 +67,6 @@ namespace Core.Game
         private PlayerDeathSystem _playerDeathSystem;
         private EnemySpawnSystem _enemySpawnSystem;
         private DamageableItemsSpawnSystem _damageableSpawnSystem;
-        private GameObject _playerGameObject;
         private BattleStatistics _battleStatistics;
         private float _maxBattleTime;
         private LevelBar _levelBar;
@@ -83,6 +77,7 @@ namespace Core.Game
 
         [Inject]
         public void Construct(
+            World world,
             PlayerConfig playerConfig,
             ProjectileDatabase projectileDatabase,
             EnemyConfigsDatabase enemyConfigsDatabase,
@@ -100,6 +95,7 @@ namespace Core.Game
             Transform lootContainer,
             [Inject(Id = "DamageableContainer")]
             Transform damageableContainer,
+            BattlePresentation presentation,
             CinemachineVirtualCamera camera,
             PolygonCollider2D cameraBounds,
             LevelBar levelBar,
@@ -114,6 +110,7 @@ namespace Core.Game
             List<NewWeaponUpgradeConfig> weaponConfigs,
             List<NewTurretUpgradeConfig> turretConfigs)
         {
+            _world = world;
             _playerConfig = playerConfig;
             _projectileDatabase = projectileDatabase;
             _enemyConfigsDatabase = enemyConfigsDatabase;
@@ -129,15 +126,8 @@ namespace Core.Game
             _lootContainer = lootContainer;
             _damageableContainer = damageableContainer;
 
-            _camera = camera;
-            _cameraBounds = cameraBounds;
-
-            _levelBar = levelBar;
-            _equipPanel = equipPanel;
-            _timerPanel = timerPanel;
-
             _addChestDebugButton = addChestDebugButton;
-
+            _presentation = presentation;
             _uiService = uiService;
             _battleStatistics = battleStatistics;
             _battleTime = battleTime;
@@ -152,22 +142,15 @@ namespace Core.Game
 
         private void Initialize()
         {
-            CreateWorld();
             CreateSpatialGrid();
             CreateFactories();
             CreateSystems();
             CreatePlayer();
-            SetUI();
-        }
-
-        private void CreateWorld()
-        {
-            _world = World.Default;
         }
 
         private void CreateSpatialGrid()
         {
-            _spatialGrid = new SpatialGrid(0.5f);
+            _spatialGrid = new SpatialGrid(SpatialGrid.DefaultCellSize);
         }
 
         private void CreateFactories()
@@ -193,7 +176,8 @@ namespace Core.Game
                 _projectileDatabase,
                 _projectileContainer,
                 _spatialGrid,
-                _navigationGrid);
+                _navigationGrid,
+                new ProjectileViewport(() => Camera.main));
 
             _damageableItemsFactory = new DamageableItemsFactory(
                 _world,
@@ -266,7 +250,6 @@ namespace Core.Game
             _viewPauseSystem = new ViewPauseSystem();
             _gameplaySystems.AddSystem(_viewPauseSystem);
 
-            _gameplaySystems.AddSystem(new PlayerAnimationSystem());
             _gameplaySystems.AddSystem(new MoveAnimationSystem());
             _gameplaySystems.AddSystem(new UnitTimeScaleSystem());
         }
@@ -307,7 +290,7 @@ namespace Core.Game
 
         private void AddBattleSystems()
         {
-            _gameplaySystems.AddSystem(new BattleTimerSystem(_maxBattleTime, _timerPanel));
+            _gameplaySystems.AddSystem(new BattleTimerSystem(_maxBattleTime, _presentation.BindTimer));
             _gameplaySystems.AddSystem(new BattleStatisticsSystem(_battleStatistics));
         }
 
@@ -318,11 +301,11 @@ namespace Core.Game
 
         private void CreatePlayer()
         {
-            _playerGameObject = _playerFactory.Create(
-                _playerConfig,
-                _playerSpawnPoint);
+            GameObject player = _playerFactory.Create(_playerConfig, _playerSpawnPoint);
+            if (player == null)
+                throw new InvalidOperationException("The battle could not create the configured player.");
 
-            SetCamera(_playerGameObject.transform);
+            _presentation.BindPlayer(player, _world);
         }
 
         private void SetUI()

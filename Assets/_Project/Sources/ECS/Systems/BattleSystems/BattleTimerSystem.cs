@@ -1,55 +1,66 @@
+using System;
 using Scellecs.Morpeh;
+using UniRx;
 using UnityEngine;
+using ECS.BattleComponents;
 
-public sealed class BattleTimerSystem : ISystem
+namespace ECS.BattleSystems
 {
-    private Filter _filter;
-    private Stash<BattleTimerComponent> _battleTimerStash;
-    private float _maxTime;
-    private TimerPanel _panelView;
-
-    public BattleTimerSystem(float maxTime, TimerPanel panelView)
+    public sealed class BattleTimerSystem : ISystem
     {
-        _maxTime = maxTime;
-        _panelView = panelView;
-    }
+        private Filter _filter;
+        private Stash<BattleTimerComponent> _battleTimerStash;
+        private readonly float _maxTime;
+        private readonly Action<IObservable<float>> _bindCurrentTime;
 
-    public World World { get; set; }
-
-    public void OnAwake()
-    {
-        _filter = World.Filter.With<BattleTimerComponent>().Build();
-        _battleTimerStash = World.GetStash<BattleTimerComponent>();
-
-        if (_filter.IsEmpty())
+        public BattleTimerSystem(float maxTime, Action<IObservable<float>> bindCurrentTime)
         {
-            Entity entity = World.CreateEntity();
-            ref var timer = ref _battleTimerStash.Add(entity);
+            _maxTime = maxTime;
+            _bindCurrentTime = bindCurrentTime;
+        }
 
-            _battleTimerStash.Set(entity, new BattleTimerComponent
+        public World World { get; set; }
+
+        public void OnAwake()
+        {
+            _filter = World.Filter.With<BattleTimerComponent>().Build();
+            _battleTimerStash = World.GetStash<BattleTimerComponent>();
+
+            if (_filter.IsEmpty())
             {
-                CurrentTime = new UniRx.FloatReactiveProperty(0f),
-                MaxTime = _maxTime,
-            });
+                var currentTime = new FloatReactiveProperty(0f);
+                _battleTimerStash.Set(World.CreateEntity(), new BattleTimerComponent
+                {
+                    CurrentTime = currentTime,
+                    MaxTime = _maxTime,
+                });
 
-            _panelView.Setup(ref timer);
+                _bindCurrentTime(currentTime);
+                return;
+            }
+
+            foreach (Entity entity in _filter)
+            {
+                _bindCurrentTime(_battleTimerStash.Get(entity).CurrentTime);
+                break;
+            }
         }
-    }
 
-    public void OnUpdate(float deltaTime)
-    {
-        foreach (var entity in _filter)
+        public void OnUpdate(float deltaTime)
         {
-            ref var timer = ref _battleTimerStash.Get(entity);
+            foreach (var entity in _filter)
+            {
+                ref var timer = ref _battleTimerStash.Get(entity);
 
-            if (timer.CurrentTime.Value >= timer.MaxTime)
-                continue;
+                if (timer.CurrentTime.Value >= timer.MaxTime)
+                    continue;
 
-            timer.CurrentTime.Value = Mathf.Min(timer.CurrentTime.Value + deltaTime, timer.MaxTime);
+                timer.CurrentTime.Value = Mathf.Min(timer.CurrentTime.Value + deltaTime, timer.MaxTime);
+            }
         }
-    }
 
-    public void Dispose()
-    {
+        public void Dispose()
+        {
+        }
     }
 }

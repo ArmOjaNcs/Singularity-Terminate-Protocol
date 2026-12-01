@@ -1,5 +1,6 @@
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.CommonComponents;
 
 namespace ECS.EnemyComponents
 {

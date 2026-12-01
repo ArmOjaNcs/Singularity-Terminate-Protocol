@@ -1,26 +1,38 @@
-using Scellecs.Morpeh;
+using System;
 using TMPro;
 using UniRx;
 using UnityEngine;
 
-public class TimerPanel : MonoBehaviour
+namespace UI
 {
-    [SerializeField] private TextMeshProUGUI _timerText;
-
-    public void Setup(ref BattleTimerComponent timer)
+    [UnityEngine.Scripting.APIUpdating.MovedFrom("")]
+    public class TimerPanel : MonoBehaviour
     {
-        timer.CurrentTime
-            .Select(FormatTime)
-            .DistinctUntilChanged()
-            .Subscribe(text => _timerText.text = text)
-            .AddTo(this);
-    }
+        [SerializeField] private TextMeshProUGUI _timerText;
 
-    private string FormatTime(float totalSeconds)
-    {
-        int minutes = Mathf.FloorToInt(totalSeconds / 60f);
-        int seconds = Mathf.FloorToInt(totalSeconds % 60f);
+        private IDisposable _subscription;
 
-        return string.Format("{0:00}:{1:00}", minutes, seconds);
+        public void Bind(IObservable<float> currentTime)
+        {
+            _subscription?.Dispose();
+            _subscription = currentTime
+                .Select(FormatTime)
+                .DistinctUntilChanged()
+                .Subscribe(text => _timerText.text = text);
+        }
+
+        private void OnDestroy()
+        {
+            _subscription?.Dispose();
+        }
+
+        private static string FormatTime(float totalSeconds)
+        {
+            const float secondsPerMinute = 60f;
+            int minutes = Mathf.FloorToInt(totalSeconds / secondsPerMinute);
+            int seconds = Mathf.FloorToInt(totalSeconds % secondsPerMinute);
+
+            return string.Format("{0:00}:{1:00}", minutes, seconds);
+        }
     }
 }

@@ -1,6 +1,7 @@
 using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using Scellecs.Morpeh;
+using ECS.DebugComponents;
 
 namespace ECS.DebugSystems
 {

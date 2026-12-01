@@ -43,9 +43,8 @@ namespace Core.Services
         {
             if (_levelUpScreen == null)
             {
-                GameObject levelUp = GetOrCreateWindow(_levelUpScreenPrefab, _levelUpContainer);
-
-                _levelUpScreen = levelUp.GetComponent<LevelUpScreen>();
+                _levelUpScreen = _container.InstantiatePrefabForComponent<LevelUpScreen>(
+                    _levelUpScreenPrefab, _levelUpContainer);
             }
 
             _levelUpScreen.Setup(inventoryComponent, isLuckyStrike);
@@ -56,7 +55,8 @@ namespace Core.Services
         public void HideLevelUpScreen()
         {
             IsLevelUpScreenOpen = false;
-            _levelUpScreen.Close();
+            if (_levelUpScreen != null)
+                _levelUpScreen.Close();
         }
 
         public void ShowChestScreen(float luck, LootChestDropItem config)

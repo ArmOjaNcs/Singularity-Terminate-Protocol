@@ -16,7 +16,6 @@ using ECS.ProjectileSystems;
 using ECS.WeaponComponents;
 using ECS.WeaponSystems;
 using ECS.ViewComponents;
-using EffectConfigs;
 using EffectComponents;
 using Gameplay.Spatial;
 using Gameplay.Creatures;
@@ -91,18 +90,6 @@ namespace Gameplay.WeaponTesting
         private Stash<CleanupRequest> _cleanupRequestStash;
         private Stash<BattleStatisticComponent> _battleStatisticStash;
 
-        private sealed class WeaponEntry
-        {
-            public WeaponConfig Config;
-            public Entity Entity;
-            public AttackComponent InitialAttack;
-            public SwordAttackComponent InitialSwordAttack;
-            public int InitialHitsPerEmpWave;
-            public List<IEffectRuntime> InitialEffects;
-            public AttackTargetType[] EnabledTargetTypes;
-            public bool Enabled;
-        }
-
         private void Start()
         {
             _world = World.Default;
@@ -139,7 +126,7 @@ namespace Gameplay.WeaponTesting
                 if (!factory.Create(config, _owner, out Entity weapon))
                     continue;
 
-                var entry = new WeaponEntry
+                var weaponEntry = new WeaponEntry
                 {
                     Config = config,
                     Entity = weapon,
@@ -148,8 +135,8 @@ namespace Gameplay.WeaponTesting
                     InitialHitsPerEmpWave = _voltAttackStash.Has(weapon) ? _voltAttackStash.Get(weapon).HitsPerEmpWave : 0,
                     InitialEffects = CloneEffects(_effectsStash.Get(weapon).Effects)
                 };
-                SetEnabled(entry, false);
-                _weapons.Add(entry);
+                SetEnabled(weaponEntry, false);
+                _weapons.Add(weaponEntry);
             }
         }
 
@@ -199,7 +186,8 @@ namespace Gameplay.WeaponTesting
                     _dummyConfig.Prefab,
                     position,
                     Quaternion.identity);
-                dummyObject.name = $"Training Dummy {i + 1}";
+                int dummyNumber = i + 1;
+                dummyObject.name = $"Training Dummy {dummyNumber}";
                 dummyObject.transform.position = position;
 
                 WeaponTestDummy dummy = dummyObject.GetComponent<WeaponTestDummy>();
@@ -296,7 +284,7 @@ namespace Gameplay.WeaponTesting
 
         private void SetupTestSystems()
         {
-            SpatialGrid grid = new SpatialGrid(0.5f);
+            SpatialGrid grid = new SpatialGrid(SpatialGrid.DefaultCellSize);
             Gameplay.Navigation.NavigationGrid navigationGrid =
                 FindObjectOfType<Gameplay.Navigation.NavigationGrid>();
             var weaponCombat = new WeaponCombatSystems(
@@ -304,7 +292,8 @@ namespace Gameplay.WeaponTesting
                 _projectileDatabase,
                 _projectileContainer,
                 grid,
-                navigationGrid);
+                navigationGrid,
+                new ProjectileViewport(() => Camera.main));
             _releases = weaponCombat.Releases;
 
             _testSystems = _world.CreateSystemsGroup();
@@ -477,7 +466,10 @@ namespace Gameplay.WeaponTesting
                 _measurementDuration = DrawFloatField(
                     "Measurement.Duration", _measurementDuration, 90);
             else
-                GUILayout.Label($"Remaining: {Mathf.Max(0f, _measurementRemaining):0.0}s", GUILayout.Width(150));
+            {
+                float remainingSeconds = Mathf.Max(0f, _measurementRemaining);
+                GUILayout.Label($"Remaining: {remainingSeconds:0.0}s", GUILayout.Width(150));
+            }
             _measurementDuration = Mathf.Max(0.1f, _measurementDuration);
             if (_measurementRunning)
             {
@@ -490,19 +482,24 @@ namespace Gameplay.WeaponTesting
             GUILayout.EndHorizontal();
 
             GUILayout.Label("Damage totals", GUI.skin.box);
-            GUILayout.Label($"Direct: {_statistics.TotalDirectDamage:0.##}   Effects: {_statistics.TotalEffectDamage:0.##}   Total: {_statistics.TotalDamage:0.##}");
-            if (GUILayout.Button("Clear all weapon measurements")) _statistics.Clear();
+            GUILayout.Label(
+                $"Direct: {_statistics.TotalDirectDamage:0.##}   " +
+                $"Effects: {_statistics.TotalEffectDamage:0.##}   Total: {_statistics.TotalDamage:0.##}");
+            if (GUILayout.Button("Clear all weapon measurements"))
+                _statistics.Clear();
+
             foreach (WeaponEntry entry in _weapons)
             {
-                GUILayout.Label($"{entry.Config.Type}: direct {_statistics.GetDirectDamage(entry.Entity):0.##}");
+                float directDamage = _statistics.GetDirectDamage(entry.Entity);
+                GUILayout.Label($"{entry.Config.Type}: direct {directDamage:0.##}");
                 EffectCollection effects = _effectsStash.Get(entry.Entity).Effects;
                 if (effects == null)
                     continue;
 
                 foreach (IEffectRuntime effect in effects.Effects)
                 {
-                    GUILayout.Label(
-                        $"  {entry.Config.Type} → {effect.Type}: {_statistics.GetEffectDamage(entry.Entity, effect.Type):0.##}");
+                    float effectDamage = _statistics.GetEffectDamage(entry.Entity, effect.Type);
+                    GUILayout.Label($"  {entry.Config.Type} → {effect.Type}: {effectDamage:0.##}");
                 }
             }
 
@@ -762,9 +759,7 @@ namespace Gameplay.WeaponTesting
                 if (_statusStash.Has(entry.Entity))
                 {
                     ref AttackStatusComponent status = ref _statusStash.Get(entry.Entity);
-                    status.IsAttacking = false;
-                    status.AnimationFinished = true;
-                    status.CreationFinished = true;
+                    status.Suspend();
                 }
                 attack.CurrentCooldown = attack.AttackCooldown;
             }
@@ -840,10 +835,7 @@ namespace Gameplay.WeaponTesting
                 if (_statusStash.Has(entry.Entity))
                 {
                     ref AttackStatusComponent status = ref _statusStash.Get(entry.Entity);
-                    status.IsAttacking = false;
-                    status.AnimationFinished = true;
-                    status.AttackPerformed = false;
-                    status.CreationFinished = true;
+                    status.Cancel();
                 }
 
                 ref AttackComponent attack = ref _attackStash.Get(entry.Entity);

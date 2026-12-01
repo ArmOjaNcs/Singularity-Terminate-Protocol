@@ -10,6 +10,13 @@ namespace ECS.TrajectorySystems
     {
         public World World { get; set; }
 
+        private readonly ProjectileViewport _viewport;
+
+        internal ShrapnelFragmentFlightSystem(ProjectileViewport viewport)
+        {
+            _viewport = viewport;
+        }
+
         private Filter _fragments;
         private Stash<ShrapnelFragmentComponent> _fragmentStash;
         private Stash<ProjectileComponent> _projectileStash;
@@ -34,7 +41,7 @@ namespace ECS.TrajectorySystems
             if (_fragments.IsEmpty())
                 return;
 
-            bool hasViewport = ProjectileViewport.TryGetBounds(out Rect viewport);
+            bool hasViewport = _viewport.TryGetBounds(out Rect viewport);
 
             foreach (Entity entity in _fragments)
             {

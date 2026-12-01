@@ -1,10 +1,10 @@
 using System;
+using Gameplay.Player;
 using System.Collections.Generic;
 using Configs;
 using DamageableConfigs;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
-using EnemyConfigs;
 using Gameplay.Items;
 using Gameplay.Navigation;
 using Scellecs.Morpeh;
@@ -59,7 +59,7 @@ namespace ECS.DamageableItemSystems
             if (_database == null || _damageableItemsFactory == null || _navigationGrid == null)
                 return;
 
-            if (TryGetPlayerPosition(out Vector3 playerPosition) == false)
+            if (!PlayerPosition.TryGetFirst(_playerFilter, _positionStash, out Vector3 playerPosition))
                 return;
 
             _elapsedTime += deltaTime;
@@ -106,18 +106,6 @@ namespace ECS.DamageableItemSystems
 
                 _itemConfigs.Add(config.Type, config);
             }
-        }
-
-        private bool TryGetPlayerPosition(out Vector3 position)
-        {
-            foreach (Entity player in _playerFilter)
-            {
-                position = _positionStash.Get(player).Position;
-                return true;
-            }
-
-            position = Vector3.zero;
-            return false;
         }
 
         private bool TryFindSpawnPosition(Vector3 playerPosition, DamageableItemConfig itemConfig, out Vector3 spawnPosition)

@@ -1,6 +1,9 @@
 using Scellecs.Morpeh;
 
-public struct LooterComponent : IComponent
+namespace ECS.PlayerComponents
 {
-    public float PickupRadius;
+    public struct LooterComponent : IComponent
+    {
+        public float PickupRadius;
+    }
 }

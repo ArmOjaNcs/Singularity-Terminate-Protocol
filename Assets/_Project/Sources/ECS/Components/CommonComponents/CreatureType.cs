@@ -1,5 +1,6 @@
-public enum CreatureType
+namespace ECS.CommonComponents
 {
+    Dummy = 18,
     Player = 0,
     Abomination = 1,
     Assasin = 2,

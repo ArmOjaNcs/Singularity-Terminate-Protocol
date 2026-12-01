@@ -87,21 +87,14 @@ namespace ECS.WeaponSystems
 
                 if (isPlayer && !attackStatus.AttackPerformed)
                 {
-                    attackStatus.AttackPerformed = true;
-                    attackStatus.AnimationFinished = true;
+                    attackStatus.MarkReleased();
+                    attackStatus.CompleteAnimation();
 
                     if (!_creationRequestStash.Has(weapon))
                         _creationRequestStash.Add(weapon);
                 }
 
-                if (!attackStatus.CreationFinished)
-                    continue;
-
-                if (!attackStatus.AnimationFinished)
-                    continue;
-
-                attackStatus.IsAttacking = false;
-                attackStatus.AttackPerformed = false;
+                attackStatus.FinishIfReady();
             }
         }
 
@@ -142,10 +135,7 @@ namespace ECS.WeaponSystems
             if (_creationRequestStash.Has(weapon))
                 _creationRequestStash.Remove(weapon);
 
-            attackStatus.IsAttacking = false;
-            attackStatus.AnimationFinished = true;
-            attackStatus.AttackPerformed = false;
-            attackStatus.CreationFinished = true;
+            attackStatus.Cancel();
         }
 
         public void Dispose() { }
