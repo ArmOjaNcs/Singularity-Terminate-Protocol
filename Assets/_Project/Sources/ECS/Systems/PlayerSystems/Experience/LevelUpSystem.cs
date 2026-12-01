@@ -14,7 +14,8 @@ namespace ECS.PlayerSystems
         private Filter _filter;
         private Stash<LevelUpEvent> _levelUpStash;
         private Stash<PlayerInventoryComponent> _inventoryStash;
-        private Stash<StatsComponent> _stats;
+        private Stash<StatsComponent> _statsStash;
+        private Stash<PauseEvent> _pauseStash;
         private bool _isPausedByMe;
 
         public LevelUpSystem(UIService uiService, BattlePause battlePause)
@@ -29,7 +30,8 @@ namespace ECS.PlayerSystems
         {
             _levelUpStash = World.GetStash<LevelUpEvent>();
             _inventoryStash = World.GetStash<PlayerInventoryComponent>();
-            _stats = World.GetStash<StatsComponent>();
+            _statsStash = World.GetStash<StatsComponent>();
+            _pauseStash = World.GetStash<PauseEvent>();
 
             _filter = World.Filter
                 .With<LevelUpEvent>()
@@ -43,11 +45,21 @@ namespace ECS.PlayerSystems
             if (_uiService.IsLevelUpScreenOpen)
                 return;
 
+            if (_filter.IsEmpty())
+            {
+                if (_isPausedByMe)
+                    SetPause(false);
+
+                return;
+            }
+
             foreach (var entity in _filter)
             {
                 ref var levelUp = ref _levelUpStash.Get(entity);
                 ref var inventory = ref _inventoryStash.Get(levelUp.Owner);
-                ref var stats = ref _stats.Get(levelUp.Owner);
+                ref var stats = ref _statsStash.Get(levelUp.Owner);
+
+                SetPause(true);
 
                 bool isLuckyStrike = UnityEngine.Random.value <= stats.Luck / 100f;
 
@@ -64,13 +76,17 @@ namespace ECS.PlayerSystems
             _uiService.LevelUpScreenClosed -= OnLevelUpScreenClosed;
         }
 
-        private void OnLevelUpScreenClosed()
+        private void SetPause(bool value)
         {
-            if (!_pausedForLevelUp)
-                return;
+            Entity pauseEntity = World.CreateEntity();
 
-            _pausedForLevelUp = false;
-            _battlePause.Resume();
+            _pauseStash.Set(pauseEntity, new PauseEvent
+            {
+                IsActive = value,
+            });
+
+            _battleTime.SetPaused(value);
+            _isPausedByMe = value;
         }
     }
 }
