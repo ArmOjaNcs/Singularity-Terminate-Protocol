@@ -42,11 +42,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 2315289526632021566}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c76d8b73dae9e7545b136d448232ad75, type: 3}
+  m_Script: {fileID: 11500000, guid: f31a9ec7469b49c5869bfaa883b3c05b, type: 3}
   m_Name:
   m_EditorClassIdentifier:
   Renderer: {fileID: 1466462676197748976}
   Animator: {fileID: 8883833967177105008}
+  _childViews: []
 --- !u!1 &2319282885203632665
 GameObject:
   m_ObjectHideFlags: 0

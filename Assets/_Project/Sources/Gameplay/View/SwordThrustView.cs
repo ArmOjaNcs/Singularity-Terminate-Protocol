@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Gameplay.View
 {
-    public sealed class SwordThrustView : AnimatedView
+    public sealed class SwordThrustView : ProjectileView
     {
         private static readonly int ThrustProgress = Animator.StringToHash("ThrustProgress");
 

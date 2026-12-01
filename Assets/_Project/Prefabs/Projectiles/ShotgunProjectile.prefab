@@ -95,11 +95,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 820897965964543385}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c76d8b73dae9e7545b136d448232ad75, type: 3}
+  m_Script: {fileID: 11500000, guid: f31a9ec7469b49c5869bfaa883b3c05b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   Renderer: {fileID: 3969041470426988998}
   Animator: {fileID: 5248523199234010791}
+  _childViews: []
 --- !u!95 &5248523199234010791
 Animator:
   serializedVersion: 5

@@ -153,3 +153,4 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   Renderer: {fileID: 4915417767016024245}
   Animator: {fileID: 8697354344013936786}
+  _childViews: []

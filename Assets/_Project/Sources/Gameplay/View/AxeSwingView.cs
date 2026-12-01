@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Gameplay.View
 {
-    public sealed class AxeSwingView : AnimatedView
+    public sealed class AxeSwingView : ProjectileView
     {
         private static readonly int SwingProgress = Animator.StringToHash("SwingProgress");
         private static readonly int IdleState = Animator.StringToHash("Base Layer.Idle");

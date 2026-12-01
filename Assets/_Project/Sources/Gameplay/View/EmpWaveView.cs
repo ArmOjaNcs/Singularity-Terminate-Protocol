@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Gameplay.View
 {
-    public sealed class EmpWaveView : AnimatedView, IAreaExpansionView
+    public sealed class EmpWaveView : ProjectileView, IAreaExpansionView
     {
         private static readonly int ExpansionProgress = Animator.StringToHash("ExpansionProgress");
 

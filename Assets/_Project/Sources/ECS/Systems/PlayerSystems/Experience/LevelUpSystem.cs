@@ -18,10 +18,10 @@ namespace ECS.PlayerSystems
         private Stash<PauseEvent> _pauseStash;
         private bool _isPausedByMe;
 
-        public LevelUpSystem(UIService uiService, BattleTime battleTime)
+        public LevelUpSystem(UIService uiService, BattlePause battlePause)
         {
             _uiService = uiService;
-            _battleTime = battleTime;
+            _battlePause = battlePause;
         }
 
         public World World { get; set; }
@@ -36,6 +36,8 @@ namespace ECS.PlayerSystems
             _filter = World.Filter
                 .With<LevelUpEvent>()
                 .Build();
+
+            _uiService.LevelUpScreenClosed += OnLevelUpScreenClosed;
         }
 
         public void OnUpdate(float deltaTime)
@@ -63,6 +65,7 @@ namespace ECS.PlayerSystems
 
                 _uiService.ShowLevelUpScreen(inventory, isLuckyStrike);
                 World.RemoveEntity(entity);
+                _pausedForLevelUp = _battlePause.TryPause();
 
                 break;
             }
@@ -70,6 +73,7 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
+            _uiService.LevelUpScreenClosed -= OnLevelUpScreenClosed;
         }
 
         private void SetPause(bool value)

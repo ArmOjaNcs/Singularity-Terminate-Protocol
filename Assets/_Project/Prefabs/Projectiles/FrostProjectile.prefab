@@ -103,6 +103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Renderer: {fileID: 3969041470426988998}
   Animator: {fileID: 5248523199234010791}
+  _childViews: []
   _sortingGroup: {fileID: 5428398251468319478}
   _mist: {fileID: 1432495364433253793}
   _trail: {fileID: 7752846657050714711}

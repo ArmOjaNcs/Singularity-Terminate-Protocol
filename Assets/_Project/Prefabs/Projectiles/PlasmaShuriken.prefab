@@ -48,6 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Renderer: {fileID: 6169648100659861857}
   Animator: {fileID: 5176480218295991797}
+  _childViews: []
   _sortingGroup: {fileID: 8845422682852150930}
 --- !u!210 &8845422682852150930
 SortingGroup:

@@ -57,6 +57,7 @@ namespace Core.Game
         private SystemsGroup _gameplaySystems;
         private SpatialGrid _spatialGrid;
         private BattleTime _battleTime;
+        private BattlePause _battlePause;
 
         private WeaponFactory _weaponFactory;
         private PlayerFactory _playerFactory;
@@ -102,6 +103,7 @@ namespace Core.Game
             UIService uiService,
             BattleStatistics battleStatistics,
             BattleTime battleTime,
+            BattlePause battlePause,
             [Inject(Id = "MaxBattleTime")]
             float maxBattleTime,
             List<NewWeaponUpgradeConfig> weaponConfigs,
@@ -131,6 +133,7 @@ namespace Core.Game
             _uiService = uiService;
             _battleStatistics = battleStatistics;
             _battleTime = battleTime;
+            _battlePause = battlePause;
 
             _maxBattleTime = maxBattleTime;
 
@@ -199,6 +202,7 @@ namespace Core.Game
             AddLifecycleSystems();
             AddBattleSystems();
             AddDebugSystems();
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battlePause));
 
             _world.AddSystemsGroup(0, _gameplaySystems);
         }
@@ -342,6 +346,7 @@ namespace Core.Game
         {
             if (_gameplaySystems != null)
             {
+                _battlePause.Resume();
                 _world.RemoveSystemsGroup(_gameplaySystems);
                 _gameplaySystems = null;
             }
