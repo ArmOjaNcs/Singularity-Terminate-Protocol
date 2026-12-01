@@ -5,6 +5,8 @@ namespace Gameplay.View
 {
     public class AnimatedCreature : AnimatedView
     {
+        private const string DeathState = "Death";
+
         private bool _isDying;
         private bool _isMoving;
         private float _movementTimeScale = 1f;
@@ -14,14 +16,17 @@ namespace Gameplay.View
 
         public event Action<AnimatedCreature> OnDeathPerformed;
 
-        public event Action<AnimatedCreature> OnWinPerformed;
-
         public override void ResetAnimator()
         {
             CancelViewRoutines();
-            Animator.Rebind();
-            ApplyAnimatorSpeed();
-            Animator.Update(0f);
+            if (Animator != null)
+            {
+                Animator.Rebind();
+                ApplyAnimatorSpeed();
+                if (Animator.isActiveAndEnabled)
+                    Animator.Update(0f);
+            }
+
             ResetFacing();
         }
 
@@ -32,7 +37,8 @@ namespace Gameplay.View
 
             _isMoving = value;
             RefreshTimeScale();
-            Animator.SetBool("IsMoving", value);
+            if (Animator != null)
+                Animator.SetBool("IsMoving", value);
         }
 
         public void SetDeath()
@@ -42,20 +48,9 @@ namespace Gameplay.View
 
             _isDying = true;
             RefreshTimeScale();
-            Animator.SetTrigger("Death");
-            OnComplete = InvokeDeathEvent;
-            StartViewRoutine("Death", 1);
-        }
-
-        public void SetWin()
-        {
-            if (_isDying)
-                return;
-
-            RefreshTimeScale();
-            Animator.SetTrigger("Win");
-            OnComplete = InvokeVictoryEvent;
-            StartViewRoutine("Victory", 1);
+            if (Animator != null && Animator.runtimeAnimatorController != null)
+                Animator.SetTrigger(DeathState);
+            StartViewRoutine(DeathState, 1f, InvokeDeathEvent, InvokeDeathEvent);
         }
 
         public void ResetState()
@@ -78,7 +73,5 @@ namespace Gameplay.View
         }
 
         private void InvokeDeathEvent() => OnDeathPerformed?.Invoke(this);
-
-        private void InvokeVictoryEvent() => OnWinPerformed?.Invoke(this);
     }
 }

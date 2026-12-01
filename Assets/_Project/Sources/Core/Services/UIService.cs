@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ECS.PlayerComponents;
 using UI;
 using UnityEngine;
@@ -8,11 +7,9 @@ namespace Core.Services
 {
     public class UIService
     {
-        private readonly Dictionary<Component, GameObject> _cachedWindows = new ();
-
-        private DiContainer _container;
-        private LevelUpScreen _levelUpScreenPrefab;
-        private Transform _levelUpContainer;
+        private readonly DiContainer _container;
+        private readonly LevelUpScreen _levelUpScreenPrefab;
+        private readonly Transform _levelUpContainer;
         private LevelUpScreen _levelUpScreen;
 
         public UIService(
@@ -31,9 +28,8 @@ namespace Core.Services
         {
             if (_levelUpScreen == null)
             {
-                GameObject levelUp = GetOrCreateWindow(_levelUpScreenPrefab, _levelUpContainer);
-
-                _levelUpScreen = levelUp.GetComponent<LevelUpScreen>();
+                _levelUpScreen = _container.InstantiatePrefabForComponent<LevelUpScreen>(
+                    _levelUpScreenPrefab, _levelUpContainer);
             }
 
             _levelUpScreen.Setup(inventoryComponent, isLuckyStrike);
@@ -44,19 +40,8 @@ namespace Core.Services
         public void HideLevelUpScreen()
         {
             IsLevelUpScreenOpen = false;
-            _levelUpScreen.Close();
-        }
-
-        private GameObject GetOrCreateWindow(UIScreen prefab, Transform container)
-        {
-            if (_cachedWindows.TryGetValue(prefab, out GameObject activeWindow))
-                return activeWindow;
-
-            GameObject spawnedInstance = _container.InstantiatePrefab(prefab, container);
-
-            _cachedWindows[prefab] = spawnedInstance;
-
-            return spawnedInstance;
+            if (_levelUpScreen != null)
+                _levelUpScreen.Close();
         }
     }
 }

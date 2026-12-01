@@ -1,7 +1,9 @@
-
-[System.Serializable]
-public struct PossibleDropsEntry
+namespace LootConfigs
 {
-    public LootDropItem Item;
-    public float DropChance;
+    [System.Serializable]
+    public struct PossibleDropsEntry
+    {
+        public LootDropItem Item;
+        public float DropChance;
+    }
 }

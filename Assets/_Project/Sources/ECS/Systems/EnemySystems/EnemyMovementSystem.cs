@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Gameplay.Player;
 using ECS.CommonComponents;
 using ECS.EnemyComponents;
 using ECS.PlayerComponents;
@@ -111,7 +112,7 @@ namespace ECS.EnemySystems
 
         public void OnUpdate(float deltaTime)
         {
-            if (!TryGetPlayerPosition(out Vector3 playerPosition))
+            if (!PlayerPosition.TryGetFirst(_playerFilter, _positionStash, out Vector3 playerPosition))
             {
                 StopEnemies();
                 return;
@@ -510,18 +511,6 @@ namespace ECS.EnemySystems
             }
 
             return separation;
-        }
-
-        private bool TryGetPlayerPosition(out Vector3 playerPosition)
-        {
-            foreach (Entity entity in _playerFilter)
-            {
-                playerPosition = _positionStash.Get(entity).Position;
-                return true;
-            }
-
-            playerPosition = Vector3.zero;
-            return false;
         }
 
         private bool ShouldStopWhileAttacking(

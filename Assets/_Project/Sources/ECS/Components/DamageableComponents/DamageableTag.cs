@@ -1,6 +1,9 @@
 using Scellecs.Morpeh;
 
-[System.Serializable]
-public struct DamageableTag : IComponent
+namespace ECS.DamageableComponents
 {
+    [System.Serializable]
+    public struct DamageableTag : IComponent
+    {
+    }
 }

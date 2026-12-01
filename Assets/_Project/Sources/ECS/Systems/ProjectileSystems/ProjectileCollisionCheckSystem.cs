@@ -10,6 +10,7 @@ using Gameplay;
 using Gameplay.Spatial;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.DamageableComponents;
 
 namespace ECS.ProjectileSystems
 {
@@ -19,6 +20,7 @@ namespace ECS.ProjectileSystems
 
         private readonly SpatialGrid _grid;
         private readonly SecondaryProjectileSpawner _secondaryProjectiles;
+        private readonly ProjectileViewport _viewport;
         private readonly List<Entity> _candidates = new List<Entity>();
 
         private Filter _filter;
@@ -40,10 +42,12 @@ namespace ECS.ProjectileSystems
         private Stash<VoltAttackComponent> _voltAttackStash;
         private Stash<EmpWaveRequest> _empWaveRequestStash;
 
-        public ProjectileCollisionCheckSystem(SpatialGrid grid, SecondaryProjectileSpawner secondaryProjectiles)
+        internal ProjectileCollisionCheckSystem(
+            SpatialGrid grid, SecondaryProjectileSpawner secondaryProjectiles, ProjectileViewport viewport)
         {
             _grid = grid;
             _secondaryProjectiles = secondaryProjectiles;
+            _viewport = viewport;
         }
 
         public void OnAwake()
@@ -115,7 +119,7 @@ namespace ECS.ProjectileSystems
                 {
                     if (!viewportChecked)
                     {
-                        hasViewport = ProjectileViewport.TryGetBounds(out viewport);
+                        hasViewport = _viewport.TryGetBounds(out viewport);
                         viewportChecked = true;
                     }
 
@@ -153,8 +157,9 @@ namespace ECS.ProjectileSystems
                     }
 
                     if (target == projectileComponent.Weapon ||
-                        _hitBoxStash.Has(target) == false ||
-                        CommonFunctions.IsValidTarget(target, projectileComponent.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter) == false)
+                        !_hitBoxStash.Has(target) ||
+                        !AttackTargetRules.IsValidTarget(
+                            target, projectileComponent.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter))
                     {
                         continue;
                     }

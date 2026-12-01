@@ -1,6 +1,6 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ECS.CommonComponents;
 
 namespace LootConfigs
 {

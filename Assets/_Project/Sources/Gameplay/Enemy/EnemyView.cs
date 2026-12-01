@@ -5,6 +5,9 @@ namespace Gameplay.Enemy
 {
     public class EnemyView : AnimatedCreature
     {
+        private const string AttackState = "Attack";
+        private const float AttackReleaseProgress = 0.5f;
+
         private bool _isAttack;
 
         protected override bool UsesActionTime => _isAttack || base.UsesActionTime;
@@ -25,9 +28,9 @@ namespace Gameplay.Enemy
 
             _isAttack = true;
             RefreshTimeScale();
-            Animator.SetTrigger("Attack");
-            OnComplete = PerformAttack;
-            StartViewRoutine("Attack", 0.5f);
+            if (Animator != null && Animator.runtimeAnimatorController != null)
+                Animator.SetTrigger(AttackState);
+            StartViewRoutine(AttackState, AttackReleaseProgress, PerformAttack, FinishAttackWithoutAnimation);
         }
 
         public void CancelAttack()
@@ -45,6 +48,12 @@ namespace Gameplay.Enemy
         {
             OnAttackPerformed?.Invoke(this);
             StartPauseableRoutineFromCurrentClip();
+        }
+
+        private void FinishAttackWithoutAnimation()
+        {
+            OnAttackPerformed?.Invoke(this);
+            OnRoutineEnd();
         }
 
         protected override void OnRoutineEnd()

@@ -1,12 +1,12 @@
 using ECS.AttackComponents;
-using ECS.CommonComponents;
 using ECS.EnemyComponents;
 using ECS.PlayerComponents;
 using Scellecs.Morpeh;
+using ECS.DamageableComponents;
 
 namespace Gameplay
 {
-    public static class CommonFunctions
+    public static class AttackTargetRules
     {
         public static bool IsValidTarget(
             Entity entity,
@@ -64,17 +64,6 @@ namespace Gameplay
             }
 
             return false;
-        }
-
-        public static void CreateCleanupRequest(World world, Entity entity)
-        {
-            Entity request = world.CreateEntity();
-            Stash<CleanupRequest> cleanupRequestStash = world.GetStash<CleanupRequest>();
-
-            cleanupRequestStash.Set(request, new CleanupRequest
-            {
-                Candidate = entity,
-            });
         }
     }
 }

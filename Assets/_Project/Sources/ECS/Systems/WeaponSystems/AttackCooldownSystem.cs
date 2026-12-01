@@ -7,6 +7,7 @@ using Gameplay;
 using Gameplay.View;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.DamageableComponents;
 
 namespace ECS.WeaponSystems
 {
@@ -86,8 +87,7 @@ namespace ECS.WeaponSystems
                     ref _attackStatusStash.Get(weapon);
 
                 bool swordReleasesFinished = weaponComponent.Type.UsesSwordAttack() &&
-                                             attackStatus.CreationFinished &&
-                                             attackStatus.AnimationFinished;
+                                             attackStatus.IsReadyToFinish;
                 if (attackStatus.IsAttacking && !swordReleasesFinished)
                     continue;
 
@@ -113,7 +113,7 @@ namespace ECS.WeaponSystems
                 bool hasValidTarget = targetEntity != default &&
                                       !World.IsDisposed(targetEntity) &&
                                       !_deathStash.Has(targetEntity) &&
-                                      CommonFunctions.IsValidTarget(
+                                      AttackTargetRules.IsValidTarget(
                                           targetEntity,
                                           attack.TargetTypes,
                                           _damageableTagStash,

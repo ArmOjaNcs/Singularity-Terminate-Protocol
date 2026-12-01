@@ -83,7 +83,7 @@ namespace ECS.WeaponSystems
                 CancelShots(includeLaunched: false);
 
             foreach (Entity entity in _deployments)
-                TryDeploy(entity, _unitTime.GetActionDeltaTime(_weaponStash.Get(entity).Owner, deltaTime));
+                UpdateDeployment(entity, _unitTime.GetActionDeltaTime(_weaponStash.Get(entity).Owner, deltaTime));
         }
 
         private void UpdateTurret(Entity entity, float deltaTime)
@@ -137,7 +137,7 @@ namespace ECS.WeaponSystems
             _cleanupStash.Set(World.CreateEntity(), new CleanupRequest { Candidate = entity });
         }
 
-        private void TryDeploy(Entity entity, float deltaTime)
+        private void UpdateDeployment(Entity entity, float deltaTime)
         {
             AttackComponent attack = _attackStash.Get(entity);
             if (!IsEnabled(entity) || !OwnerCanDeploy(entity))

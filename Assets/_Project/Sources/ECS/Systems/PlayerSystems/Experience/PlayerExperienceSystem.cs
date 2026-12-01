@@ -1,65 +1,70 @@
-using ECS.PlayerSystems;
 using Scellecs.Morpeh;
 using UnityEngine;
 
-public sealed class PlayerExperienceSystem : ISystem
+namespace ECS.PlayerSystems
 {
-    private Filter _filter;
-    private Stash<PlayerExperienceComponent> _experienceStash;
-    private Stash<AddExperienceEvent> _addExperienceStash;
-    private Stash<LevelUpEvent> _levelUpStash;
-
-    public World World { get; set; }
-
-    public void OnAwake()
+    public sealed class PlayerExperienceSystem : ISystem
     {
-        _filter = World.Filter
-            .With<AddExperienceEvent>()
-            .Build();
+        private const float LevelExperienceGrowth = 1.2f;
 
-        _experienceStash = World.GetStash<PlayerExperienceComponent>();
-        _addExperienceStash = World.GetStash<AddExperienceEvent>();
-        _levelUpStash = World.GetStash<LevelUpEvent>();
-    }
+        private Filter _filter;
+        private Stash<PlayerExperienceComponent> _experienceStash;
+        private Stash<AddExperienceEvent> _addExperienceStash;
+        private Stash<LevelUpEvent> _levelUpStash;
 
-    public void OnUpdate(float deltaTime)
-    {
-        foreach (var entity in _filter)
+        public World World { get; set; }
+
+        public void OnAwake()
         {
-            ref var addExperienceEvent = ref _addExperienceStash.Get(entity);
+            _filter = World.Filter
+                .With<AddExperienceEvent>()
+                .Build();
 
-            int addXp = addExperienceEvent.Amount;
-            Entity looter = addExperienceEvent.LooterEntity;
+            _experienceStash = World.GetStash<PlayerExperienceComponent>();
+            _addExperienceStash = World.GetStash<AddExperienceEvent>();
+            _levelUpStash = World.GetStash<LevelUpEvent>();
+        }
 
-            if (World.IsDisposed(looter))
-                continue;
-
-            if (_experienceStash.Has(looter))
+        public void OnUpdate(float deltaTime)
+        {
+            foreach (var entity in _filter)
             {
-                ref var xpComp = ref _experienceStash.Get(looter);
+                ref var addExperienceEvent = ref _addExperienceStash.Get(entity);
 
-                xpComp.CurrentXP.Value += addXp;
+                int addXp = addExperienceEvent.Amount;
+                Entity looter = addExperienceEvent.LooterEntity;
 
-                if (xpComp.CurrentXP.Value >= xpComp.NextLevelXP.Value)
+                if (World.IsDisposed(looter))
+                    continue;
+
+                if (_experienceStash.Has(looter))
                 {
-                    while (xpComp.NextLevelXP.Value <= xpComp.CurrentXP.Value)
+                    ref PlayerExperienceComponent experience = ref _experienceStash.Get(looter);
+
+                    experience.CurrentXP.Value += addXp;
+
+                    while (experience.NextLevelXP.Value > 0 &&
+                           experience.CurrentXP.Value >= experience.NextLevelXP.Value)
                     {
-                        xpComp.CurrentXP.Value -= xpComp.NextLevelXP.Value;
-                        xpComp.NextLevelXP.Value = Mathf.RoundToInt(xpComp.NextLevelXP.Value * 1.2f);
-                        xpComp.CurrentLevel.Value++;
+                        experience.CurrentXP.Value -= experience.NextLevelXP.Value;
+                        experience.NextLevelXP.Value = Mathf.RoundToInt(
+                            experience.NextLevelXP.Value * LevelExperienceGrowth);
+                        experience.CurrentLevel.Value++;
 
-                        Entity levelUpEntity = World.CreateEntity();
-
-                        _levelUpStash.Set(levelUpEntity, new LevelUpEvent { NewLevel = xpComp.CurrentLevel.Value, Owner = looter });
+                        _levelUpStash.Set(World.CreateEntity(), new LevelUpEvent
+                        {
+                            NewLevel = experience.CurrentLevel.Value,
+                            Owner = looter,
+                        });
                     }
-                }
 
-                _addExperienceStash.Remove(entity);
+                    _addExperienceStash.Remove(entity);
+                }
             }
         }
-    }
 
-    public void Dispose()
-    {
+        public void Dispose()
+        {
+        }
     }
 }

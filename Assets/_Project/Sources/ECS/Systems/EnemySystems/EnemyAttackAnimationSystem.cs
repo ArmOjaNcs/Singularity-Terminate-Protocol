@@ -68,8 +68,8 @@ namespace ECS.EnemySystems
                         Unsubscribe(_enemyViewStash.Get(enemy).View);
                     if (!attackStatus.AttackPerformed)
                     {
-                        attackStatus.AttackPerformed = true;
-                        attackStatus.AnimationFinished = true;
+                        attackStatus.MarkReleased();
+                        attackStatus.CompleteAnimation();
                         if (!_creationRequestStash.Has(weapon))
                             _creationRequestStash.Add(weapon);
                     }
@@ -104,7 +104,7 @@ namespace ECS.EnemySystems
             if (!attackStatus.IsAttacking || attackStatus.AttackPerformed)
                 return;
 
-            attackStatus.AttackPerformed = true;
+            attackStatus.MarkReleased();
 
             if (!_creationRequestStash.Has(weapon))
                 _creationRequestStash.Add(weapon);
@@ -119,7 +119,7 @@ namespace ECS.EnemySystems
                 ref AttackStatusComponent attackStatus =
                     ref _attackStatusStash.Get(weapon);
 
-                attackStatus.AnimationFinished = true;
+                attackStatus.CompleteAnimation();
             }
 
             Unsubscribe(view);

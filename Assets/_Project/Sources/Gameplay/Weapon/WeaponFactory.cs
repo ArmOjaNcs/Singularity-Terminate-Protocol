@@ -209,13 +209,7 @@ namespace ECS.WeaponSystems
 
         private void InitializeAttackState(Entity weapon)
         {
-            _attackStatusStash.Set(weapon, new AttackStatusComponent
-            {
-                IsAttacking = false,
-                AnimationFinished = true,
-                AttackPerformed = false,
-                CreationFinished = true
-            });
+            _attackStatusStash.Set(weapon, AttackStatusComponent.CreateIdle());
 
             _projectileCreationStash.Set(weapon, new ProjectileCreationComponent
             {

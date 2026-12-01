@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using ECS.AttackComponents;
 using ECS.EnemyComponents;
 using ECS.CommonComponents;
-using ECS.PlayerComponents;
 using ECS.ViewComponents;
 using ECS.WeaponComponents;
 using Gameplay.View;

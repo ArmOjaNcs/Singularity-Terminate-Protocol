@@ -90,7 +90,7 @@ namespace ECS.ProjectileSystems
                 VisitedTargets = sequence.VisitedTargets ?? new List<Entity>()
             };
 
-            attackStatus.CreationFinished = false;
+            attackStatus.StartCreation();
 
             if (releaseCount <= 0)
             {
@@ -346,7 +346,7 @@ namespace ECS.ProjectileSystems
                 _creationStash.Get(weapon) = default;
 
             if (_attackStatusStash.Has(weapon))
-                _attackStatusStash.Get(weapon).CreationFinished = true;
+                _attackStatusStash.Get(weapon).CompleteCreation();
 
             if (_sequenceStash.Has(weapon))
             {

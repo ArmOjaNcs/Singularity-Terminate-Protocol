@@ -1,10 +1,13 @@
 using Scellecs.Morpeh;
 using UniRx;
 
-[System.Serializable]
-public struct BattleTimerComponent : IComponent
+namespace ECS.BattleComponents
 {
-    public FloatReactiveProperty CurrentTime;
+    [System.Serializable]
+    public struct BattleTimerComponent : IComponent
+    {
+        public FloatReactiveProperty CurrentTime;
 
-    public float MaxTime;
+        public float MaxTime;
+    }
 }

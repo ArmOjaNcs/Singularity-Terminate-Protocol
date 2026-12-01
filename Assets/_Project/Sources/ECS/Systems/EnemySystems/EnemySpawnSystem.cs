@@ -1,4 +1,5 @@
 using Configs;
+using Gameplay.Player;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using EnemyConfigs;
@@ -68,7 +69,7 @@ namespace ECS.EnemySystems
                 return;
             }
 
-            if (!TryGetPlayerPosition(out Vector3 playerPosition))
+            if (!PlayerPosition.TryGetFirst(_playerFilter, _positionStash, out Vector3 playerPosition))
                 return;
 
             _elapsedTime += deltaTime;
@@ -210,18 +211,6 @@ namespace ECS.EnemySystems
             }
         }
 
-        private bool TryGetPlayerPosition(out Vector3 position)
-        {
-            foreach (Entity player in _playerFilter)
-            {
-                position = _positionStash.Get(player).Position;
-                return true;
-            }
-
-            position = Vector3.zero;
-            return false;
-        }
-
         private bool TryFindSpawnPosition(
             Vector3 playerPosition,
             EnemyConfig enemyConfig,
@@ -336,18 +325,6 @@ namespace ECS.EnemySystems
                 Angle = 0f,
                 CapsuleOrientation = colliderConfig.CapsuleOrientation
             };
-        }
-
-        private sealed class WaveRuntime
-        {
-            public readonly EnemyWaveSpawnConfig Config;
-            public readonly List<EnemySpawnRuntime> Enemies =
-                new List<EnemySpawnRuntime>();
-
-            public WaveRuntime(EnemyWaveSpawnConfig config)
-            {
-                Config = config;
-            }
         }
     }
 }

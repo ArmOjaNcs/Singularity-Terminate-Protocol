@@ -1,4 +1,5 @@
 using UnityEngine;
+using Configs;
 
 namespace Gameplay.View
 {

@@ -1,60 +1,64 @@
 using ECS.CommonComponents;
 using Scellecs.Morpeh;
 using UnityEngine;
+using ECS.PlayerComponents;
 
-public sealed class ItemScanSystem : ISystem
+namespace ECS.PlayerSystems
 {
-    private Filter _looterFilter;
-    private Filter _itemFilter;
-
-    private Stash<PositionComponent> _positionStash;
-    private Stash<LooterComponent> _looterStash;
-    private Stash<ItemPickupEvent> _pickupEventStash;
-
-    public World World { get; set; }
-
-    public void OnAwake()
+    public sealed class ItemScanSystem : ISystem
     {
-        _positionStash = World.GetStash<PositionComponent>();
-        _looterStash = World.GetStash<LooterComponent>();
-        _pickupEventStash = World.GetStash<ItemPickupEvent>();
+        private Filter _looterFilter;
+        private Filter _itemFilter;
 
-        _looterFilter = World.Filter
-            .With<PositionComponent>()
-            .With<LooterComponent>()
-            .Build();
+        private Stash<PositionComponent> _positionStash;
+        private Stash<LooterComponent> _looterStash;
+        private Stash<ItemPickupEvent> _pickupEventStash;
 
-        _itemFilter = World.Filter
-            .With<PositionComponent>()
-            .With<ItemPickupComponent>()
-            .Without<ItemPickupEvent>()
-            .Build();
-    }
+        public World World { get; set; }
 
-    public void OnUpdate(float deltaTime)
-    {
-        foreach (var looterEntity in _looterFilter)
+        public void OnAwake()
         {
-            Vector3 looterPos = _positionStash.Get(looterEntity).Position;
-            float radius = _looterStash.Get(looterEntity).PickupRadius;
-            float sqrRadius = radius * radius;
+            _positionStash = World.GetStash<PositionComponent>();
+            _looterStash = World.GetStash<LooterComponent>();
+            _pickupEventStash = World.GetStash<ItemPickupEvent>();
 
-            foreach (var itemEntity in _itemFilter)
+            _looterFilter = World.Filter
+                .With<PositionComponent>()
+                .With<LooterComponent>()
+                .Build();
+
+            _itemFilter = World.Filter
+                .With<PositionComponent>()
+                .With<ItemPickupComponent>()
+                .Without<ItemPickupEvent>()
+                .Build();
+        }
+
+        public void OnUpdate(float deltaTime)
+        {
+            foreach (var looterEntity in _looterFilter)
             {
-                Vector3 itemPos = _positionStash.Get(itemEntity).Position;
+                Vector3 looterPos = _positionStash.Get(looterEntity).Position;
+                float radius = _looterStash.Get(looterEntity).PickupRadius;
+                float sqrRadius = radius * radius;
 
-                if ((itemPos - looterPos).sqrMagnitude <= sqrRadius)
+                foreach (var itemEntity in _itemFilter)
                 {
-                    _pickupEventStash.Set(itemEntity, new ItemPickupEvent
+                    Vector3 itemPos = _positionStash.Get(itemEntity).Position;
+
+                    if ((itemPos - looterPos).sqrMagnitude <= sqrRadius)
                     {
-                        LooterEntity = looterEntity,
-                    });
+                        _pickupEventStash.Set(itemEntity, new ItemPickupEvent
+                        {
+                            LooterEntity = looterEntity,
+                        });
+                    }
                 }
             }
         }
-    }
 
-    public void Dispose()
-    {
+        public void Dispose()
+        {
+        }
     }
 }

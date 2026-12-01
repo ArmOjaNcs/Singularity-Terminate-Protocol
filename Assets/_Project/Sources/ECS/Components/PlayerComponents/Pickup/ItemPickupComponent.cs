@@ -1,8 +1,12 @@
 using Scellecs.Morpeh;
+using LootConfigs;
 
-public struct ItemPickupComponent : IComponent
+namespace ECS.PlayerComponents
 {
-    public string Id;
-    public ItemTypes Type;
-    public bool IsPickedUp;
+    public struct ItemPickupComponent : IComponent
+    {
+        public string Id;
+        public ItemTypes Type;
+        public bool IsPickedUp;
+    }
 }

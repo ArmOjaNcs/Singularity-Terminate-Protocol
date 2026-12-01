@@ -4,45 +4,49 @@ using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class LevelBar : MonoBehaviour
+namespace UI
 {
-    [SerializeField] private Slider xpSlider;
-    [SerializeField] private TextMeshProUGUI levelText;
-
-    private CompositeDisposable _disposables = new CompositeDisposable();
-
-    private void OnDestroy()
+    [UnityEngine.Scripting.APIUpdating.MovedFrom("")]
+    public class LevelBar : MonoBehaviour
     {
-        _disposables.Dispose();
-    }
+        [SerializeField] private Slider xpSlider;
+        [SerializeField] private TextMeshProUGUI levelText;
 
-    public void Setup(PlayerExperienceComponent xpComponent)
-    {
-        _disposables.Clear();
+        private readonly CompositeDisposable _disposables = new CompositeDisposable();
 
-        xpSlider.minValue = xpComponent.CurrentXP.Value;
-        xpSlider.maxValue = xpComponent.NextLevelXP.Value;
+        private void OnDestroy()
+        {
+            _disposables.Dispose();
+        }
 
-        xpComponent.CurrentXP
-            .Subscribe(currentXp =>
-            {
-                xpSlider.value = currentXp;
-            })
-            .AddTo(_disposables);
+        public void Setup(PlayerExperienceComponent xpComponent)
+        {
+            _disposables.Clear();
 
-        xpComponent.NextLevelXP
-            .Subscribe(currentXp =>
-            {
-                xpSlider.minValue = 0;
-                xpSlider.maxValue = xpComponent.NextLevelXP.Value;
-            })
-            .AddTo(_disposables);
+            xpSlider.minValue = xpComponent.CurrentXP.Value;
+            xpSlider.maxValue = xpComponent.NextLevelXP.Value;
 
-        xpComponent.CurrentLevel
-            .Subscribe(newLevel =>
-            {
-                levelText.text = newLevel.ToString();
-            })
-            .AddTo(_disposables);
+            xpComponent.CurrentXP
+                .Subscribe(currentXp =>
+                {
+                    xpSlider.value = currentXp;
+                })
+                .AddTo(_disposables);
+
+            xpComponent.NextLevelXP
+                .Subscribe(nextLevelXp =>
+                {
+                    xpSlider.minValue = 0;
+                    xpSlider.maxValue = nextLevelXp;
+                })
+                .AddTo(_disposables);
+
+            xpComponent.CurrentLevel
+                .Subscribe(newLevel =>
+                {
+                    levelText.text = newLevel.ToString();
+                })
+                .AddTo(_disposables);
+        }
     }
 }

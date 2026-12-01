@@ -1,9 +1,9 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using ECS.PlayerComponents;
 using UnityEngine;
 using Zenject;
+using Core.Services.Upgrade;
 
 namespace UI
 {
@@ -23,10 +23,9 @@ namespace UI
         [SerializeField] private float _delayBetweenCards = 0.1f;
         [SerializeField] private float _scaleFactor = 0.9f;
 
-        private Vector2 _centerPosition = Vector2.zero;
         private Tween _activeTween;
 
-        private Dictionary<UpgradeItem, UpgradeState> _items = new Dictionary<UpgradeItem, UpgradeState>();
+        private readonly List<UpgradeItem> _cards = new List<UpgradeItem>();
         private PlayerInventoryComponent _inventory;
         private bool _isLuckyStrike;
 
@@ -58,14 +57,12 @@ namespace UI
 
             gameObject.SetActive(true);
 
-            var states = _generator.GenerateSelection(_inventory, _isLuckyStrike);
+            var upgradeStates = _generator.GenerateSelection(_inventory, _isLuckyStrike);
 
-            foreach (var state in states)
+            foreach (UpgradeState upgradeState in upgradeStates)
             {
-                var card = _container.InstantiatePrefabForComponent<UpgradeItem>(_upgradeItem, _cardsContainer);
-
-                _items.Add(card, state);
-                card.Setup(state);
+                UpgradeItem card = UpgradeItemFactory.Create(_container, _upgradeItem, _cardsContainer, upgradeState);
+                _cards.Add(card);
             }
 
             if (_isLuckyStrike)
@@ -81,7 +78,7 @@ namespace UI
 
         private void ClearScreen()
         {
-            _items.Clear();
+            _cards.Clear();
             _luckInformationItem.SetActive(false);
 
             foreach (Transform child in _cardsContainer)
@@ -97,25 +94,22 @@ namespace UI
 
             float startX = Screen.width + (_rectTransform.rect.width / 2f);
 
-            _rectTransform.anchoredPosition = new Vector2(startX, _centerPosition.y);
+            _rectTransform.anchoredPosition = new Vector2(startX, 0f);
             _rectTransform.gameObject.SetActive(true);
 
-            _activeTween = _rectTransform.DOAnchorPos(_centerPosition, _duration)
+            _activeTween = _rectTransform.DOAnchorPos(Vector2.zero, _duration)
                 .SetEase(_easeType)
                 .SetUpdate(true)
-                .OnComplete(() =>
-                {
-                    AnimateItems();
-                });
+                .OnComplete(AnimateItems);
         }
 
         private void AnimateItems()
         {
             float currentDelay = 0f;
 
-            foreach (var item in _items)
+            foreach (UpgradeItem card in _cards)
             {
-                item.Key.Animate(currentDelay);
+                card.Animate(currentDelay);
                 currentDelay += _delayBetweenCards;
             }
 

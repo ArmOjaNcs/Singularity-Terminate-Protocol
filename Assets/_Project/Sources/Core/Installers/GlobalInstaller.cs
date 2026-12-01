@@ -10,6 +10,7 @@ using Scellecs.Morpeh;
 using UnityEngine;
 using UpgradeConfigs;
 using Zenject;
+using Core.Services.Upgrade;
 
 namespace Core.Installers
 {

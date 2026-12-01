@@ -1,13 +1,21 @@
+using System;
 using UnityEngine;
 
 namespace Gameplay.Spatial
 {
-    internal static class ProjectileViewport
+    internal sealed class ProjectileViewport
     {
-        public static bool TryGetBounds(out Rect bounds)
+        private readonly Func<Camera> _getCamera;
+
+        public ProjectileViewport(Func<Camera> getCamera)
+        {
+            _getCamera = getCamera;
+        }
+
+        public bool TryGetBounds(out Rect bounds)
         {
             bounds = default;
-            Camera camera = Camera.main;
+            Camera camera = _getCamera();
             if (camera == null)
                 return false;
 

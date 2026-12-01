@@ -1,6 +1,7 @@
-using System.Collections.Generic;
 using Gameplay.View;
 using UnityEngine;
+using Configs;
+using ECS.CommonComponents;
 
 namespace DamageableConfigs
 {

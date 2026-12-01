@@ -1,8 +1,8 @@
 using Core.Game;
 using ECS.CommonComponents;
+using ECS.CommonSystems;
 using ECS.EnemyComponents;
 using ECS.ViewComponents;
-using ECS.WeaponComponents;
 using Gameplay;
 using Gameplay.View;
 using Scellecs.Morpeh;
@@ -16,7 +16,7 @@ namespace ECS.EnemySystems
 
         private Filter _filter;
 
-        private Stash<WeaponComponent> _weaponStash;
+        private readonly DeathAnimationSubscriptions _deathAnimations;
         private Stash<DeathComponent> _deathStash;
         private Stash<AnimatedCreatureComponent> _animatedCreatureStash;
         private Stash<ViewComponent> _viewStash;
@@ -29,6 +29,7 @@ namespace ECS.EnemySystems
         public EnemyDeathSystem(BattleTime battleTime)
         {
             _battleTime = battleTime;
+            _deathAnimations = new DeathAnimationSubscriptions(OnDeathPerformed);
         }
 
         public void OnAwake()
@@ -41,7 +42,6 @@ namespace ECS.EnemySystems
 
             _deathStash = World.GetStash<DeathComponent>();
             _animatedCreatureStash = World.GetStash<AnimatedCreatureComponent>();
-            _weaponStash = World.GetStash<WeaponComponent>();
             _viewStash = World.GetStash<ViewComponent>();
             _lootSpawnStash = World.GetStash<AddLootDropEvent>();
             _positionStash = World.GetStash<PositionComponent>();
@@ -55,7 +55,6 @@ namespace ECS.EnemySystems
             foreach (Entity entity in _filter)
             {
                 ref DeathComponent death = ref _deathStash.Get(entity);
-                ref StatsComponent stats = ref _statsStash.Get(entity);
 
                 if (death.AnimationStarted)
                     continue;
@@ -73,21 +72,17 @@ namespace ECS.EnemySystems
                     _battleTime.SetTemporaryScale(effect.Multiplier, effect.RealSeconds);
                 }
 
-                view.OnDeathPerformed -= OnDeathPerformed;
-                view.OnDeathPerformed += OnDeathPerformed;
-
-                view.SetDeath();
+                _deathAnimations.Begin(view);
             }
         }
 
         public void Dispose()
         {
+            _deathAnimations.Dispose();
         }
 
         private void OnDeathPerformed(AnimatedCreature view)
         {
-            view.OnDeathPerformed -= OnDeathPerformed;
-
             Entity entity = view.Entity;
 
             if (entity == default)
@@ -101,12 +96,12 @@ namespace ECS.EnemySystems
                     viewComponent.View.SetActive(false);
             }
 
-            AddKilledStatistics(entity);
+            AddKilledStatistics();
             SpawnLoot(entity);
-            CommonFunctions.CreateCleanupRequest(World, entity);
+            EntityCleanup.Request(World, entity);
         }
 
-        private void AddKilledStatistics(Entity entity)
+        private void AddKilledStatistics()
         {
             Entity battleStats = World.CreateEntity();
 

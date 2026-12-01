@@ -1,4 +1,7 @@
-public enum ItemTypes
+namespace LootConfigs
 {
-    ExperienceGem,
+    public enum ItemTypes
+    {
+        ExperienceGem,
+    }
 }

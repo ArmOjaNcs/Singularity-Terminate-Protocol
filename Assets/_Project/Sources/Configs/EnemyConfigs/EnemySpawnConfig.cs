@@ -1,3 +1,5 @@
+using ECS.CommonComponents;
+
 namespace EnemyConfigs
 {
     [System.Serializable]

@@ -54,23 +54,23 @@ namespace ECS.CommonComponents
             AddDamage(_damageByCreature, statistic.Context.SourceType, statistic.Damage);
             AddDamage(_damageByWeapon, statistic.Context.WeaponType, statistic.Damage);
 
-            if (statistic.Context.DamageType == DamageType.Direct)
+            switch (statistic.Context.DamageType)
             {
-                TotalDirectDamage += statistic.Damage;
-                AddDamage(_directDamageByWeapon, statistic.Context.Weapon, statistic.Damage);
+                case DamageType.Direct:
+                    TotalDirectDamage += statistic.Damage;
+                    AddDamage(_directDamageByWeapon, statistic.Context.Weapon, statistic.Damage);
+                    break;
+                case DamageType.Effect:
+                    TotalEffectDamage += statistic.Damage;
+                    if (statistic.Context.EffectType != EffectType.None)
+                    {
+                        AddDamage(_damageByEffect, statistic.Context.EffectType, statistic.Damage);
+                        AddDamage(_effectDamageByWeapon,
+                            new WeaponEffectKey(statistic.Context.Weapon, statistic.Context.EffectType),
+                            statistic.Damage);
+                    }
+                    break;
             }
-            else if (statistic.Context.DamageType == DamageType.Effect)
-            {
-                TotalEffectDamage += statistic.Damage;
-                if (statistic.Context.EffectType != EffectType.None)
-                {
-                    AddDamage(_damageByEffect, statistic.Context.EffectType, statistic.Damage);
-                    AddDamage(_effectDamageByWeapon,
-                        new WeaponEffectKey(statistic.Context.Weapon, statistic.Context.EffectType),
-                        statistic.Damage);
-                }
-            }
-
         }
 
         public void AddKilledEnemy()

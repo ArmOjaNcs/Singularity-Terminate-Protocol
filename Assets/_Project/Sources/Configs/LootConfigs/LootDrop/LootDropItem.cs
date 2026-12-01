@@ -1,13 +1,17 @@
 using Gameplay.View;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "LootDropItem", menuName = "Game/Loot/Loot Drop Item")]
-public class LootDropItem : ScriptableObject
+namespace LootConfigs
 {
-    public string Id;
+    [CreateAssetMenu(fileName = "LootDropItem", menuName = "Game/Loot/Loot Drop Item")]
+    [UnityEngine.Scripting.APIUpdating.MovedFrom("")]
+    public class LootDropItem : ScriptableObject
+    {
+        public string Id;
 
-    public ItemTypes Type;
+        public ItemTypes Type;
 
-    public EntityView Prefab;
-    public int PoolCapacity;
+        public EntityView Prefab;
+        public int PoolCapacity;
+    }
 }

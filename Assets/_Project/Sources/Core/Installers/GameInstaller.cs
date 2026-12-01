@@ -4,7 +4,6 @@ using ECS.CommonComponents;
 using EnemyConfigs;
 using Gameplay.Navigation;
 using PlayerConfigs;
-using ProjectileConfigs;
 using UnityEngine;
 using Zenject;
 
@@ -40,6 +39,7 @@ namespace Core.Installers
             Container.Bind<float>().WithId("MaxBattleTime").FromInstance(_maxBattleTime);
             Container.Bind<BattleStatistics>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<BattleTime>().AsSingle();
+            Container.Bind<BattlePresentation>().AsSingle();
             Container.BindInterfacesAndSelfTo<BattleStarter>().AsSingle().NonLazy();
         }
 

@@ -9,6 +9,7 @@ using UnityEngine;
 
 #if UNITY_EDITOR
 using UnityEditor;
+using ECS.DamageableComponents;
 #endif
 
 namespace Gameplay
@@ -340,7 +341,8 @@ namespace Gameplay
 
                 try
                 {
-                    bool validTarget = CommonFunctions.IsValidTarget(targetEntity, attack.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter);
+                    bool validTarget = AttackTargetRules.IsValidTarget(
+                        targetEntity, attack.TargetTypes, _damageableFilter, _enemyFilter, _playerFilter);
 
                     if (!validTarget ||
                         !_positionStash.Has(targetEntity))

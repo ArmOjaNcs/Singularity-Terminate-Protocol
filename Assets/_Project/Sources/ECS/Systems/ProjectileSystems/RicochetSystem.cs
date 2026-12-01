@@ -106,11 +106,11 @@ namespace ECS.ProjectileSystems
                 switch (projectile.RicochetPolicy)
                 {
                     case RicochetPolicyType.AttackSeries:
-                        TryQueueAttackSeriesRicochet(request, ref projectile);
+                        QueueAttackSeriesRicochet(request, ref projectile);
                         break;
                     case RicochetPolicyType.PerProjectile:
                     case RicochetPolicyType.GuidedProjectile:
-                        TryApplyProjectileRicochet(request, ref projectile);
+                        ApplyProjectileRicochet(request, ref projectile);
                         break;
                 }
 
@@ -120,7 +120,7 @@ namespace ECS.ProjectileSystems
             }
         }
 
-        private void TryApplyProjectileRicochet(
+        private void ApplyProjectileRicochet(
             RicochetRequest request,
             ref ProjectileComponent projectile)
         {
@@ -292,7 +292,7 @@ namespace ECS.ProjectileSystems
             return radius + collider.Center.magnitude;
         }
 
-        private void TryQueueAttackSeriesRicochet(
+        private void QueueAttackSeriesRicochet(
             RicochetRequest request,
             ref ProjectileComponent projectile)
         {
@@ -315,7 +315,7 @@ namespace ECS.ProjectileSystems
                 if (request.HitTarget != default && !World.IsDisposed(request.HitTarget) &&
                     _enemyTagStash.Has(request.HitTarget))
                 {
-                    TryQueueSwordCycleRicochet(request.Projectile, projectile.CycleIndex, attack.MaxRicochets,
+                    QueueSwordCycleRicochet(request.Projectile, projectile.CycleIndex, attack.MaxRicochets,
                         sequence.FindSwordSeries(request.SequenceId));
                 }
                 return;
@@ -382,7 +382,7 @@ namespace ECS.ProjectileSystems
             sequence.RicochetPending = true;
         }
 
-        private static void TryQueueSwordCycleRicochet(Entity projectile, int cycleIndex, int maxRicochets, SwordAttackSeries series)
+        private static void QueueSwordCycleRicochet(Entity projectile, int cycleIndex, int maxRicochets, SwordAttackSeries series)
         {
             if (series == null || cycleIndex >= series.Cycles.Count ||
                 series.RicochetsCount >= maxRicochets)

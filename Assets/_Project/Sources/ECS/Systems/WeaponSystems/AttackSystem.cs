@@ -50,10 +50,7 @@ namespace ECS.WeaponSystems
                     continue;
                 }
 
-                attackStatus.IsAttacking = true;
-                attackStatus.AnimationFinished = false;
-                attackStatus.AttackPerformed = false;
-                attackStatus.CreationFinished = false;
+                attackStatus.BeginAttack();
 
                 _attackRequestStash.Remove(weapon);
             }

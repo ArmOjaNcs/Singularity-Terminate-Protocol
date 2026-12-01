@@ -1,41 +1,43 @@
-using System;
 using System.Collections.Generic;
-using UI;
 using UnityEngine;
 using UpgradeConfigs;
 
-public class EquipItemsPanel : MonoBehaviour
+namespace UI
 {
-    [SerializeField] private EquipIcon _iconPrefab;
-
-    private List<EquipIcon> _items = new List<EquipIcon>();
-
-    public void UpdateCount(int amount)
+    [UnityEngine.Scripting.APIUpdating.MovedFrom("")]
+    public class EquipItemsPanel : MonoBehaviour
     {
-        if (_items.Count == 0)
-        {
-            for (int i = 0; i < amount; i++)
-            {
-                EquipIcon equipIcon = Instantiate(_iconPrefab, transform);
+        [SerializeField] private EquipIcon _iconPrefab;
 
-                equipIcon.Setup();
-                _items.Add(equipIcon);
+        private readonly List<EquipIcon> _items = new List<EquipIcon>();
+
+        public void UpdateCount(int amount)
+        {
+            if (_items.Count == 0)
+            {
+                for (int i = 0; i < amount; i++)
+                {
+                    _items.Add(EquipIconFactory.Create(_iconPrefab, transform));
+                }
             }
         }
-    }
 
-    public void UpdateItem(ExtendedUpgradeConfig config)
-    {
-        if (_items.Count == 0)
-            throw new ArgumentNullException(nameof(_items));
-
-        foreach (var item in _items)
+        public void UpdateItem(ExtendedUpgradeConfig config)
         {
-            if (item.IsEmpty)
+            foreach (EquipIcon icon in _items)
             {
-                item.FillIcon(config.Icon);
-                break;
+                if (icon.IsEmpty)
+                {
+                    icon.FillIcon(config.Icon);
+                    break;
+                }
             }
+        }
+
+        public void ResetIcons()
+        {
+            foreach (EquipIcon icon in _items)
+                icon.Setup();
         }
     }
 }
