@@ -9,12 +9,13 @@ namespace ECS.PlayerSystems
 {
     public sealed class LevelUpSystem : ISystem
     {
+        private readonly UIService _uiService;
+        private readonly BattleTime _battleTime;
+
         private Filter _filter;
         private Stash<LevelUpEvent> _levelUpStash;
         private Stash<PlayerInventoryComponent> _inventoryStash;
         private Stash<StatsComponent> _stats;
-        private readonly UIService _uiService;
-        private readonly BattleTime _battleTime;
         private bool _isPausedByMe;
 
         public LevelUpSystem(UIService uiService, BattleTime battleTime)

@@ -299,10 +299,9 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
 
             _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
-            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battleTime));
 
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
-            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battleTime));
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
         }
 

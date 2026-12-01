@@ -13,7 +13,9 @@ namespace Core.Game
         private bool _disposed;
 
         public float Scale { get; private set; } = 1f;
+
         public float EffectiveScale => _remainingSeconds > 0f ? _temporaryScale : Scale;
+
         public bool IsPaused { get; private set; }
 
         public void SetScale(float multiplier)
@@ -51,6 +53,7 @@ namespace Core.Game
                 return;
 
             _remainingSeconds -= realDeltaTime;
+
             if (_remainingSeconds <= 0f)
                 Apply();
         }
