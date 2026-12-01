@@ -1,6 +1,7 @@
 using Cinemachine;
 using Core.Game;
 using ECS.CommonComponents;
+using ECS.CommonSystems;
 using EnemyConfigs;
 using Gameplay.Navigation;
 using PlayerConfigs;
@@ -39,6 +40,8 @@ namespace Core.Installers
             Container.Bind<float>().WithId("MaxBattleTime").FromInstance(_maxBattleTime);
             Container.Bind<BattleStatistics>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<BattleTime>().AsSingle();
+            Container.Bind<ViewPauseSystem>().AsSingle();
+            Container.Bind<BattlePause>().AsSingle();
             Container.Bind<BattlePresentation>().AsSingle();
             Container.BindInterfacesAndSelfTo<BattleStarter>().AsSingle().NonLazy();
         }

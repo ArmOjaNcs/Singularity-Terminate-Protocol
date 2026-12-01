@@ -48,6 +48,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Renderer: {fileID: 6169648100659861857}
   Animator: {fileID: 5176480218295991797}
+  _childViews:
+  - {fileID: 1113051717486335819}
   _idleLight: {fileID: 578268146910256577}
   _airCut: {fileID: 5341878471158005280}
   _airCutAnimator: {fileID: 7803981514948747462}
@@ -62,6 +64,7 @@ GameObject:
   - component: {fileID: 591325349633325015}
   - component: {fileID: 5341878471158005280}
   - component: {fileID: 7803981514948747462}
+  - component: {fileID: 1113051717486335819}
   m_Layer: 0
   m_Name: AirCut
   m_TagString: Untagged
@@ -348,3 +351,17 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1113051717486335819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3951888824696007172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c76d8b73dae9e7545b136d448232ad75, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  Renderer: {fileID: 5341878471158005280}
+  Animator: {fileID: 7803981514948747462}

@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace Gameplay.View
 {
-    public sealed class ShurikenSpinView : AnimatedView
+    public sealed class ShurikenSpinView : ProjectileView
     {
         [SerializeField] private SortingGroup _sortingGroup;
 

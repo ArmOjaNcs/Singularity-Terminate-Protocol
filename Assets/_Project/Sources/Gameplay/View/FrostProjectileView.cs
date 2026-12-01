@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace Gameplay.View
 {
-    public sealed class FrostProjectileView : AnimatedView
+    public sealed class FrostProjectileView : ProjectileView
     {
         [SerializeField] private SortingGroup _sortingGroup;
         [SerializeField] private SpriteRenderer _mist;

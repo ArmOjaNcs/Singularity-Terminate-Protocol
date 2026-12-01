@@ -7,7 +7,7 @@ namespace Gameplay.View
         void SetExpansionProgress(float progress);
     }
 
-    public sealed class ExplosiveProjectileView : AnimatedView, IAreaExpansionView
+    public sealed class ExplosiveProjectileView : ProjectileView, IAreaExpansionView
     {
         private static readonly int ExplosionState = Animator.StringToHash("Base Layer.Explosion");
 

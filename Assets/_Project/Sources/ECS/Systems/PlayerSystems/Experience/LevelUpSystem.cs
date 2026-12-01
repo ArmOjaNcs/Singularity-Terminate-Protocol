@@ -17,10 +17,10 @@ namespace ECS.PlayerSystems
         private Stash<StatsComponent> _stats;
         private bool _isPausedByMe;
 
-        public LevelUpSystem(UIService uiService, BattleTime battleTime)
+        public LevelUpSystem(UIService uiService, BattlePause battlePause)
         {
             _uiService = uiService;
-            _battleTime = battleTime;
+            _battlePause = battlePause;
         }
 
         public World World { get; set; }
@@ -34,6 +34,8 @@ namespace ECS.PlayerSystems
             _filter = World.Filter
                 .With<LevelUpEvent>()
                 .Build();
+
+            _uiService.LevelUpScreenClosed += OnLevelUpScreenClosed;
         }
 
         public void OnUpdate(float deltaTime)
@@ -41,30 +43,17 @@ namespace ECS.PlayerSystems
             if (_uiService.IsLevelUpScreenOpen)
                 return;
 
-            if (_filter.IsEmpty())
-            {
-                if (_isPausedByMe)
-                {
-                    _battleTime.SetPaused(false);
-                    _isPausedByMe = false;
-                }
-
-                return;
-            }
-
             foreach (var entity in _filter)
             {
                 ref var levelUp = ref _levelUpStash.Get(entity);
                 ref var inventory = ref _inventoryStash.Get(levelUp.Owner);
                 ref var stats = ref _stats.Get(levelUp.Owner);
 
-                _battleTime.SetPaused(true);
-                _isPausedByMe = true;
-
                 bool isLuckyStrike = UnityEngine.Random.value <= stats.Luck / 100f;
 
                 _uiService.ShowLevelUpScreen(inventory, isLuckyStrike);
                 World.RemoveEntity(entity);
+                _pausedForLevelUp = _battlePause.TryPause();
 
                 break;
             }
@@ -72,6 +61,16 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
+            _uiService.LevelUpScreenClosed -= OnLevelUpScreenClosed;
+        }
+
+        private void OnLevelUpScreenClosed()
+        {
+            if (!_pausedForLevelUp)
+                return;
+
+            _pausedForLevelUp = false;
+            _battlePause.Resume();
         }
     }
 }
