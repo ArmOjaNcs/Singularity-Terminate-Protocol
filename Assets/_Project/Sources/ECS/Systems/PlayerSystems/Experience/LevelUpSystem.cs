@@ -9,7 +9,7 @@ namespace ECS.PlayerSystems
     public sealed class LevelUpSystem : ISystem
     {
         private readonly UIService _uiService;
-        private readonly BattleTime _battleTime;
+        private readonly BattlePause _battlePause;
 
         private Filter _filter;
         private Stash<LevelUpEvent> _levelUpStash;
@@ -36,8 +36,6 @@ namespace ECS.PlayerSystems
             _filter = World.Filter
                 .With<LevelUpEvent>()
                 .Build();
-
-            _uiService.LevelUpScreenClosed += OnLevelUpScreenClosed;
         }
 
         public void OnUpdate(float deltaTime)
@@ -65,7 +63,6 @@ namespace ECS.PlayerSystems
 
                 _uiService.ShowLevelUpScreen(inventory, isLuckyStrike);
                 World.RemoveEntity(entity);
-                _pausedForLevelUp = _battlePause.TryPause();
 
                 break;
             }
@@ -73,7 +70,6 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
-            _uiService.LevelUpScreenClosed -= OnLevelUpScreenClosed;
         }
 
         private void SetPause(bool value)
@@ -85,7 +81,11 @@ namespace ECS.PlayerSystems
                 IsActive = value,
             });
 
-            _battleTime.SetPaused(value);
+            if (value)
+                _battlePause.TryPause();
+            else
+                _battlePause.Resume();
+
             _isPausedByMe = value;
         }
     }

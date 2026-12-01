@@ -36,7 +36,6 @@ namespace Core.Services
         }
 
         public bool IsLevelUpScreenOpen { get; private set; }
-        public event Action LevelUpScreenClosed;
 
         public bool IsChestScreenOpen { get; private set; }
 
@@ -58,12 +57,10 @@ namespace Core.Services
             if (!IsLevelUpScreenOpen)
                 return;
 
-
             if (_levelUpScreen != null)
                 _levelUpScreen.Close();
 
             IsLevelUpScreenOpen = false;
-            LevelUpScreenClosed?.Invoke();
         }
 
         public void ShowChestScreen(float luck, LootChestDropItem config)

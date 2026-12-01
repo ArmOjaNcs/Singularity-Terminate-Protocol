@@ -9,7 +9,7 @@ namespace ECS.PlayerSystems
     public sealed class ChestPickupSystem : ISystem
     {
         private readonly UIService _uiService;
-        private readonly BattleTime _battleTime;
+        private readonly BattlePause _battlePause;
 
         private Filter _filter;
         private Stash<ChestPickupEvent> _chestPickupStash;
@@ -17,10 +17,10 @@ namespace ECS.PlayerSystems
         private Stash<PauseEvent> _pauseStash;
         private bool _isPausedByMe;
 
-        public ChestPickupSystem(UIService uiService, BattleTime battleTime)
+        public ChestPickupSystem(UIService uiService, BattlePause battlePause)
         {
             _uiService = uiService;
-            _battleTime = battleTime;
+            _battlePause = battlePause;
         }
 
         public World World { get; set; }
@@ -76,7 +76,11 @@ namespace ECS.PlayerSystems
                 IsActive = value,
             });
 
-            _battleTime.SetPaused(value);
+            if (value)
+                _battlePause.TryPause();
+            else
+                _battlePause.Resume();
+
             _isPausedByMe = value;
         }
     }
