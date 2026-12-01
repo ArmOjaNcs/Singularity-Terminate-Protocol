@@ -1,46 +1,43 @@
+using ECS.ProjectileComponents;
 using ECS.ViewComponents;
+using Gameplay.View;
 using Scellecs.Morpeh;
 
 namespace ECS.CommonSystems
 {
-    public sealed class ViewPauseSystem : ISystem
+    public sealed class ViewPauseSystem
     {
-        private Filter _filter;
-        private Stash<ViewComponent> _viewStash;
+        private readonly Filter _views;
+        private readonly Filter _projectiles;
+        private readonly Stash<ViewComponent> _viewStash;
+        private readonly Stash<ProjectileViewComponent> _projectileViewStash;
 
-        public World World { get; set; }
-
-        public void OnAwake()
+        public ViewPauseSystem(World world)
         {
-            _filter = World.Filter
-                .With<ViewComponent>()
-                .Build();
-
-            _viewStash = World.GetStash<ViewComponent>();
+            _views = world.Filter.With<ViewComponent>().Build();
+            _projectiles = world.Filter.With<ProjectileViewComponent>().Build();
+            _viewStash = world.GetStash<ViewComponent>();
+            _projectileViewStash = world.GetStash<ProjectileViewComponent>();
         }
 
-        public void Pause()
+        public void SetPaused(bool paused)
         {
-            foreach (Entity entity in _filter)
-            {
-                _viewStash.Get(entity).View.Pause();
-            }
+            foreach (Entity entity in _views)
+                SetPaused(_viewStash.Get(entity).View, paused);
+
+            foreach (Entity entity in _projectiles)
+                SetPaused(_projectileViewStash.Get(entity).View, paused);
         }
 
-        public void Play()
+        private static void SetPaused(AnimatedView view, bool paused)
         {
-            foreach (Entity entity in _filter)
-            {
-                _viewStash.Get(entity).View.Play();
-            }
-        }
+            if (view == null)
+                return;
 
-        public void OnUpdate(float deltaTime)
-        {
-        }
-
-        public void Dispose()
-        {
+            if (paused)
+                view.Pause();
+            else
+                view.Play();
         }
     }
 }

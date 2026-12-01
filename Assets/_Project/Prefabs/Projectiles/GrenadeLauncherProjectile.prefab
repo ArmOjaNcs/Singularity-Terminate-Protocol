@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Renderer: {fileID: 2002}
   Animator: {fileID: 6753606146232869629}
+  _childViews: []
   _explosionFullScale: {x: 0.24, y: 0.24, z: 0.24}
 --- !u!1 &2000
 GameObject:

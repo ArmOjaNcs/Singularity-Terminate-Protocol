@@ -55,6 +55,7 @@ namespace Core.Game
         private SystemsGroup _gameplaySystems;
         private SpatialGrid _spatialGrid;
         private BattleTime _battleTime;
+        private BattlePause _battlePause;
 
         private WeaponFactory _weaponFactory;
         private PlayerFactory _playerFactory;
@@ -63,7 +64,6 @@ namespace Core.Game
         private LootFactory _lootFactory;
         private DamageableItemsFactory _damageableItemsFactory;
 
-        private ViewPauseSystem _viewPauseSystem;
         private PlayerDeathSystem _playerDeathSystem;
         private EnemySpawnSystem _enemySpawnSystem;
         private DamageableItemsSpawnSystem _damageableSpawnSystem;
@@ -95,6 +95,7 @@ namespace Core.Game
             UIService uiService,
             BattleStatistics battleStatistics,
             BattleTime battleTime,
+            BattlePause battlePause,
             [Inject(Id = "MaxBattleTime")]
             float maxBattleTime,
             List<NewWeaponUpgradeConfig> weaponConfigs,
@@ -120,6 +121,7 @@ namespace Core.Game
             _uiService = uiService;
             _battleStatistics = battleStatistics;
             _battleTime = battleTime;
+            _battlePause = battlePause;
 
             _maxBattleTime = maxBattleTime;
 
@@ -187,6 +189,7 @@ namespace Core.Game
             AddLifecycleSystems();
             AddBattleSystems();
             AddDebugSystems();
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battlePause));
 
             _world.AddSystemsGroup(0, _gameplaySystems);
         }
@@ -236,9 +239,6 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ViewSortingSystem());
             _gameplaySystems.AddSystem(new ProjectileSortingSystem());
 
-            _viewPauseSystem = new ViewPauseSystem();
-            _gameplaySystems.AddSystem(_viewPauseSystem);
-
             _gameplaySystems.AddSystem(new MoveAnimationSystem());
             _gameplaySystems.AddSystem(new UnitTimeScaleSystem());
         }
@@ -271,7 +271,6 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
 
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
-            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battleTime));
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
         }
 
@@ -299,6 +298,7 @@ namespace Core.Game
         {
             if (_gameplaySystems != null)
             {
+                _battlePause.Resume();
                 _world.RemoveSystemsGroup(_gameplaySystems);
                 _gameplaySystems = null;
             }

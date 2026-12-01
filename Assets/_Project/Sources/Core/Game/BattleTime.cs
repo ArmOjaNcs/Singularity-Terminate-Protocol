@@ -10,11 +10,11 @@ namespace Core.Game
         private readonly float _initialFixedDeltaTime = Time.fixedDeltaTime;
         private float _temporaryScale;
         private float _remainingSeconds;
+        private bool _countdownPaused;
         private bool _disposed;
 
         public float Scale { get; private set; } = 1f;
         public float EffectiveScale => _remainingSeconds > 0f ? _temporaryScale : Scale;
-        public bool IsPaused { get; private set; }
 
         public void SetScale(float multiplier)
         {
@@ -34,10 +34,9 @@ namespace Core.Game
             Apply();
         }
 
-        public void SetPaused(bool paused)
+        internal void SetCountdownPaused(bool paused)
         {
-            IsPaused = paused;
-            Apply();
+            _countdownPaused = paused;
         }
 
         public void Tick()
@@ -47,7 +46,7 @@ namespace Core.Game
 
         internal void AdvanceTemporaryScale(float realDeltaTime)
         {
-            if (IsPaused || _remainingSeconds <= 0f)
+            if (_countdownPaused || _remainingSeconds <= 0f)
                 return;
 
             _remainingSeconds -= realDeltaTime;
@@ -68,7 +67,7 @@ namespace Core.Game
                 return;
 
             Time.fixedDeltaTime = _initialFixedDeltaTime * EffectiveScale;
-            Time.timeScale = IsPaused ? 0f : EffectiveScale;
+            Time.timeScale = EffectiveScale;
         }
 
         public void Dispose()

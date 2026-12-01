@@ -12,8 +12,13 @@ namespace Gameplay.View
 
         protected Coroutine ViewRoutine;
         protected Coroutine PauseableRoutine;
-        protected bool IsPaused;
         private float _timeScale = 1f;
+        private float _parentTimeScale = 1f;
+        private bool _isPaused;
+        private bool _isParentPaused;
+
+        protected bool IsPaused => _isPaused || _isParentPaused;
+        protected float PlaybackScale => _timeScale * _parentTimeScale;
 
         private protected virtual void OnDisable()
         {
@@ -24,19 +29,19 @@ namespace Gameplay.View
 
         public void Play()
         {
-            if (!IsPaused)
+            if (!_isPaused)
                 return;
 
-            IsPaused = false;
+            _isPaused = false;
             ApplyAnimatorSpeed();
         }
 
         public void Pause()
         {
-            if (IsPaused)
+            if (_isPaused)
                 return;
 
-            IsPaused = true;
+            _isPaused = true;
             ApplyAnimatorSpeed();
         }
 
@@ -51,10 +56,20 @@ namespace Gameplay.View
             ApplyAnimatorSpeed();
         }
 
+        internal void SetParentPlayback(float multiplier, bool paused)
+        {
+            if (_parentTimeScale == multiplier && _isParentPaused == paused)
+                return;
+
+            _parentTimeScale = multiplier;
+            _isParentPaused = paused;
+            ApplyAnimatorSpeed();
+        }
+
         protected virtual void ApplyAnimatorSpeed()
         {
             if (Animator != null)
-                Animator.speed = IsPaused ? 0f : _timeScale;
+                Animator.speed = IsPaused ? 0f : PlaybackScale;
         }
 
         protected void StartViewRoutine(string stateName, float clipTime, Action completed, Action unavailable)
@@ -128,23 +143,27 @@ namespace Gameplay.View
             clipTime = Mathf.Clamp01(clipTime);
 
             float elapsedTime = 0f;
-            while (CanReadAnimatorState() && !Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName))
+            while (IsPaused ||
+                   (CanReadAnimatorState() && !Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName)))
             {
-                if (elapsedTime >= StateEntryTimeout)
-                {
-                    unavailable();
-                    yield break;
-                }
-
                 if (!IsPaused)
-                    elapsedTime += Time.deltaTime * _timeScale;
+                {
+                    if (elapsedTime >= StateEntryTimeout)
+                    {
+                        unavailable();
+                        yield break;
+                    }
+
+                    elapsedTime += Time.deltaTime * PlaybackScale;
+                }
 
                 yield return null;
             }
 
-            while (CanReadAnimatorState() &&
-                   Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName) &&
-                   Animator.GetCurrentAnimatorStateInfo(layerIndex).normalizedTime < clipTime)
+            while (IsPaused ||
+                   (CanReadAnimatorState() &&
+                    Animator.GetCurrentAnimatorStateInfo(layerIndex).IsName(stateName) &&
+                    Animator.GetCurrentAnimatorStateInfo(layerIndex).normalizedTime < clipTime))
             {
                 yield return null;
             }
@@ -162,6 +181,9 @@ namespace Gameplay.View
 
         private IEnumerator UpdateRoutine(float duration)
         {
+            while (IsPaused)
+                yield return null;
+
             OnRoutineStart();
             float elapsedTime = 0;
 
@@ -173,10 +195,13 @@ namespace Gameplay.View
                     continue;
                 }
 
-                elapsedTime += Time.deltaTime * _timeScale;
+                elapsedTime += Time.deltaTime * PlaybackScale;
                 OnRoutineIteration(elapsedTime, duration);
                 yield return null;
             }
+
+            while (IsPaused)
+                yield return null;
 
             OnRoutineEnd();
         }

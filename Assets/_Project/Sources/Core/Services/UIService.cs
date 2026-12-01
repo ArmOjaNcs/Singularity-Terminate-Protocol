@@ -1,3 +1,4 @@
+using System;
 using ECS.PlayerComponents;
 using UI;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace Core.Services
         }
 
         public bool IsLevelUpScreenOpen { get; private set; }
+        public event Action LevelUpScreenClosed;
 
         public void ShowLevelUpScreen(PlayerInventoryComponent inventoryComponent, bool isLuckyStrike)
         {
@@ -39,9 +41,14 @@ namespace Core.Services
 
         public void HideLevelUpScreen()
         {
-            IsLevelUpScreenOpen = false;
+            if (!IsLevelUpScreenOpen)
+                return;
+
             if (_levelUpScreen != null)
                 _levelUpScreen.Close();
+
+            IsLevelUpScreenOpen = false;
+            LevelUpScreenClosed?.Invoke();
         }
     }
 }
