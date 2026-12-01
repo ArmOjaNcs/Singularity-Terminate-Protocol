@@ -51,7 +51,7 @@ namespace Gameplay.View
             ApplyAnimatorSpeed();
         }
 
-        protected void ApplyAnimatorSpeed()
+        protected virtual void ApplyAnimatorSpeed()
         {
             if (Animator != null)
                 Animator.speed = IsPaused ? 0f : _timeScale;
