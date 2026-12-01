@@ -1,22 +1,26 @@
+using Core.Game;
 using Core.Services;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using Scellecs.Morpeh;
-using UnityEngine;
 
 namespace ECS.PlayerSystems
 {
     public sealed class ChestPickupSystem : ISystem
     {
+        private readonly UIService _uiService;
+        private readonly BattleTime _battleTime;
+
         private Filter _filter;
         private Stash<ChestPickupEvent> _chestPickupStash;
-        private Stash<StatsComponent> _stats;
-        private UIService _uiService;
+        private Stash<StatsComponent> _statsStash;
+        private Stash<PauseEvent> _pauseStash;
         private bool _isPausedByMe;
 
-        public ChestPickupSystem(UIService uiService)
+        public ChestPickupSystem(UIService uiService, BattleTime battleTime)
         {
             _uiService = uiService;
+            _battleTime = battleTime;
         }
 
         public World World { get; set; }
@@ -24,7 +28,8 @@ namespace ECS.PlayerSystems
         public void OnAwake()
         {
             _chestPickupStash = World.GetStash<ChestPickupEvent>();
-            _stats = World.GetStash<StatsComponent>();
+            _statsStash = World.GetStash<StatsComponent>();
+            _pauseStash = World.GetStash<PauseEvent>();
 
             _filter = World.Filter
                 .With<ChestPickupEvent>()
@@ -39,11 +44,7 @@ namespace ECS.PlayerSystems
             if (_filter.IsEmpty())
             {
                 if (_isPausedByMe)
-                {
-                    // use Pause System
-                    Time.timeScale = 1f;
-                    _isPausedByMe = false;
-                }
+                    SetPause(false);
 
                 return;
             }
@@ -51,11 +52,9 @@ namespace ECS.PlayerSystems
             foreach (var entity in _filter)
             {
                 ref var chestPickup = ref _chestPickupStash.Get(entity);
-                ref var stats = ref _stats.Get(chestPickup.Owner);
+                ref var stats = ref _statsStash.Get(chestPickup.Owner);
 
-                // Pause
-                Time.timeScale = 0f;
-                _isPausedByMe = true;
+                SetPause(true);
 
                 _uiService.ShowChestScreen(stats.Luck, chestPickup.Config);
                 World.RemoveEntity(entity);
@@ -66,6 +65,19 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
+        }
+
+        private void SetPause(bool value)
+        {
+            Entity pauseEntity = World.CreateEntity();
+
+            _pauseStash.Set(pauseEntity, new PauseEvent
+            {
+                IsActive = value,
+            });
+
+            _battleTime.SetPaused(value);
+            _isPausedByMe = value;
         }
     }
 }

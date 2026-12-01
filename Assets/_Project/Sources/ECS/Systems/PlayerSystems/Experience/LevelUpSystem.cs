@@ -14,7 +14,8 @@ namespace ECS.PlayerSystems
         private Filter _filter;
         private Stash<LevelUpEvent> _levelUpStash;
         private Stash<PlayerInventoryComponent> _inventoryStash;
-        private Stash<StatsComponent> _stats;
+        private Stash<StatsComponent> _statsStash;
+        private Stash<PauseEvent> _pauseStash;
         private bool _isPausedByMe;
 
         public LevelUpSystem(UIService uiService, BattleTime battleTime)
@@ -29,7 +30,8 @@ namespace ECS.PlayerSystems
         {
             _levelUpStash = World.GetStash<LevelUpEvent>();
             _inventoryStash = World.GetStash<PlayerInventoryComponent>();
-            _stats = World.GetStash<StatsComponent>();
+            _statsStash = World.GetStash<StatsComponent>();
+            _pauseStash = World.GetStash<PauseEvent>();
 
             _filter = World.Filter
                 .With<LevelUpEvent>()
@@ -44,10 +46,7 @@ namespace ECS.PlayerSystems
             if (_filter.IsEmpty())
             {
                 if (_isPausedByMe)
-                {
-                    _battleTime.SetPaused(false);
-                    _isPausedByMe = false;
-                }
+                    SetPause(false);
 
                 return;
             }
@@ -56,10 +55,9 @@ namespace ECS.PlayerSystems
             {
                 ref var levelUp = ref _levelUpStash.Get(entity);
                 ref var inventory = ref _inventoryStash.Get(levelUp.Owner);
-                ref var stats = ref _stats.Get(levelUp.Owner);
+                ref var stats = ref _statsStash.Get(levelUp.Owner);
 
-                _battleTime.SetPaused(true);
-                _isPausedByMe = true;
+                SetPause(true);
 
                 bool isLuckyStrike = UnityEngine.Random.value <= stats.Luck / 100f;
 
@@ -72,6 +70,19 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
+        }
+
+        private void SetPause(bool value)
+        {
+            Entity pauseEntity = World.CreateEntity();
+
+            _pauseStash.Set(pauseEntity, new PauseEvent
+            {
+                IsActive = value,
+            });
+
+            _battleTime.SetPaused(value);
+            _isPausedByMe = value;
         }
     }
 }

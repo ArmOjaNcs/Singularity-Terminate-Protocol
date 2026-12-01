@@ -55,6 +55,7 @@ namespace Core.Services
         public void HideLevelUpScreen()
         {
             IsLevelUpScreenOpen = false;
+
             if (_levelUpScreen != null)
                 _levelUpScreen.Close();
         }
@@ -70,7 +71,7 @@ namespace Core.Services
 
             _chestScreen.Setup(luck, config);
 
-            IsLevelUpScreenOpen = true;
+            IsChestScreenOpen = true;
         }
 
         public void HideChestScreen()

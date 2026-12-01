@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Cinemachine;
 using Core.Services;
 using DamageableConfigs;
 using ECS.BattleSystems;
@@ -20,7 +19,6 @@ using Gameplay.Items;
 using Gameplay.Navigation;
 using Gameplay.Player;
 using Gameplay.Spatial;
-using Gameplay.View;
 using LootConfigs;
 using PlayerConfigs;
 using ProjectileConfigs;
@@ -67,7 +65,6 @@ namespace Core.Game
         private LootFactory _lootFactory;
         private DamageableItemsFactory _damageableItemsFactory;
 
-        private ViewPauseSystem _viewPauseSystem;
         private PlayerDeathSystem _playerDeathSystem;
         private EnemySpawnSystem _enemySpawnSystem;
         private DamageableItemsSpawnSystem _damageableSpawnSystem;
@@ -75,7 +72,6 @@ namespace Core.Game
         private float _maxBattleTime;
         private LevelBar _levelBar;
         private EquipPanel _equipPanel;
-        private TimerPanel _timerPanel;
         private AddChestDebugButton _addChestDebugButton;
         private UIService _uiService;
 
@@ -102,7 +98,6 @@ namespace Core.Game
             BattlePresentation presentation,
             LevelBar levelBar,
             EquipPanel equipPanel,
-            TimerPanel timerPanel,
             AddChestDebugButton addChestDebugButton,
             UIService uiService,
             BattleStatistics battleStatistics,
@@ -130,7 +125,6 @@ namespace Core.Game
 
             _levelBar = levelBar;
             _equipPanel = equipPanel;
-            _timerPanel = timerPanel;
 
             _addChestDebugButton = addChestDebugButton;
             _presentation = presentation;
@@ -254,8 +248,7 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ViewSortingSystem());
             _gameplaySystems.AddSystem(new ProjectileSortingSystem());
 
-            _viewPauseSystem = new ViewPauseSystem();
-            _gameplaySystems.AddSystem(_viewPauseSystem);
+            _gameplaySystems.AddSystem(new PauseSystem());
 
             _gameplaySystems.AddSystem(new MoveAnimationSystem());
             _gameplaySystems.AddSystem(new UnitTimeScaleSystem());
@@ -288,7 +281,7 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ItemScanSystem());
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
 
-            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
+            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService, _battleTime));
             _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battleTime));
 
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
