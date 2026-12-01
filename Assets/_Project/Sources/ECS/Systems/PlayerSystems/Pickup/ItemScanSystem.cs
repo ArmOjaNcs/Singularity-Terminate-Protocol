@@ -1,7 +1,7 @@
 using ECS.CommonComponents;
+using ECS.PlayerComponents;
 using Scellecs.Morpeh;
 using UnityEngine;
-using ECS.PlayerComponents;
 
 namespace ECS.PlayerSystems
 {
@@ -10,19 +10,19 @@ namespace ECS.PlayerSystems
         private Filter _looterFilter;
         private Filter _itemFilter;
 
-    private Stash<PositionComponent> _positionStash;
-    private Stash<LooterComponent> _looterStash;
-    private Stash<ItemPickupComponent> _pickupStash;
-    private Stash<ItemPickupEvent> _pickupEventStash;
+        private Stash<PositionComponent> _positionStash;
+        private Stash<LooterComponent> _looterStash;
+        private Stash<ItemPickupComponent> _pickupStash;
+        private Stash<ItemPickupEvent> _pickupEventStash;
 
         public World World { get; set; }
 
-    public void OnAwake()
-    {
-        _positionStash = World.GetStash<PositionComponent>();
-        _looterStash = World.GetStash<LooterComponent>();
-        _pickupStash = World.GetStash<ItemPickupComponent>();
-        _pickupEventStash = World.GetStash<ItemPickupEvent>();
+        public void OnAwake()
+        {
+            _positionStash = World.GetStash<PositionComponent>();
+            _looterStash = World.GetStash<LooterComponent>();
+            _pickupStash = World.GetStash<ItemPickupComponent>();
+            _pickupEventStash = World.GetStash<ItemPickupEvent>();
 
             _looterFilter = World.Filter
                 .With<PositionComponent>()
@@ -43,17 +43,20 @@ namespace ECS.PlayerSystems
                 Vector3 looterPos = _positionStash.Get(looterEntity).Position;
                 float radius = _looterStash.Get(looterEntity).PickupRadius;
                 float sqrRadius = radius * radius;
-                ItemTypes itemType = _pickupStash.Get(itemEntity).Config.Type;
 
                 foreach (var itemEntity in _itemFilter)
                 {
                     Vector3 itemPos = _positionStash.Get(itemEntity).Position;
+                    ItemTypes itemType = _pickupStash.Get(itemEntity).Config.Type;
 
                     if ((itemPos - looterPos).sqrMagnitude <= sqrRadius)
                     {
-                        LooterEntity = looterEntity,
-                        ItemType = itemType,
-                    });
+                        _pickupEventStash.Set(itemEntity, new ItemPickupEvent
+                        {
+                            LooterEntity = looterEntity,
+                            ItemType = itemType,
+                        });
+                    }
                 }
             }
         }

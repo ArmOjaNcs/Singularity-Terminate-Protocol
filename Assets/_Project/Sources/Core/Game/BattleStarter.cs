@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Cinemachine;
 using Core.Services;
 using DamageableConfigs;
+using ECS.BattleSystems;
 using ECS.CommonComponents;
 using ECS.CommonSystems;
 using ECS.DamageableItemSystems;
 using ECS.DamageSystems;
 using ECS.DebugSystems;
 using ECS.EnemySystems;
+using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ProjectileSystems;
 using ECS.WeaponSystems;
@@ -17,14 +20,15 @@ using Gameplay.Items;
 using Gameplay.Navigation;
 using Gameplay.Player;
 using Gameplay.Spatial;
+using Gameplay.View;
 using LootConfigs;
 using PlayerConfigs;
 using ProjectileConfigs;
 using Scellecs.Morpeh;
+using UI;
 using UnityEngine;
 using UpgradeConfigs;
 using Zenject;
-using ECS.BattleSystems;
 
 namespace Core.Game
 {
@@ -96,8 +100,6 @@ namespace Core.Game
             [Inject(Id = "DamageableContainer")]
             Transform damageableContainer,
             BattlePresentation presentation,
-            CinemachineVirtualCamera camera,
-            PolygonCollider2D cameraBounds,
             LevelBar levelBar,
             EquipPanel equipPanel,
             TimerPanel timerPanel,
@@ -126,6 +128,10 @@ namespace Core.Game
             _lootContainer = lootContainer;
             _damageableContainer = damageableContainer;
 
+            _levelBar = levelBar;
+            _equipPanel = equipPanel;
+            _timerPanel = timerPanel;
+
             _addChestDebugButton = addChestDebugButton;
             _presentation = presentation;
             _uiService = uiService;
@@ -146,6 +152,7 @@ namespace Core.Game
             CreateFactories();
             CreateSystems();
             CreatePlayer();
+            SetUI();
         }
 
         private void CreateSpatialGrid()
@@ -310,8 +317,7 @@ namespace Core.Game
 
         private void SetUI()
         {
-            Entity playerEntity =
-                _playerGameObject.GetComponent<AnimatedCreature>().Entity;
+            Entity playerEntity = _presentation.PlayerEntity;
 
             var xpStash = _world.GetStash<PlayerExperienceComponent>();
             var inventoryStash = _world.GetStash<PlayerInventoryComponent>();
@@ -337,26 +343,6 @@ namespace Core.Game
         private void SetDebugUI()
         {
             _addChestDebugButton.Setup(_lootFactory);
-        }
-
-        private void SetCamera(Transform playerTransform)
-        {
-            if (_camera == null)
-                throw new ArgumentNullException(nameof(_camera));
-
-            _camera.LookAt = playerTransform;
-            _camera.Follow = playerTransform;
-
-            CinemachineConfiner2D confiner =
-                _camera.GetComponent<CinemachineConfiner2D>();
-
-            if (confiner != null && _cameraBounds != null)
-            {
-                confiner.m_BoundingShape2D =
-                    _cameraBounds.GetComponent<Collider2D>();
-
-                confiner.InvalidateCache();
-            }
         }
 
         public void Dispose()

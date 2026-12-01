@@ -17,6 +17,8 @@ namespace Core.Game
         private readonly EquipPanel _equipPanel;
         private readonly TimerPanel _timerPanel;
 
+        private Entity _playerEntity;
+
         public BattlePresentation(
             CinemachineVirtualCamera camera,
             PolygonCollider2D cameraBounds,
@@ -31,19 +33,21 @@ namespace Core.Game
             _timerPanel = timerPanel;
         }
 
+        public Entity PlayerEntity => _playerEntity;
+
         public void BindPlayer(GameObject player, World world)
         {
             AttachCamera(player.transform);
 
-            Entity entity = player.GetComponent<AnimatedCreature>().Entity;
+            _playerEntity = player.GetComponent<AnimatedCreature>().Entity;
             Stash<PlayerExperienceComponent> experience = world.GetStash<PlayerExperienceComponent>();
             Stash<PlayerInventoryComponent> inventory = world.GetStash<PlayerInventoryComponent>();
 
-            if (experience.Has(entity))
-                _levelBar.Setup(experience.Get(entity));
+            if (experience.Has(_playerEntity))
+                _levelBar.Setup(experience.Get(_playerEntity));
 
-            if (inventory.Has(entity))
-                _equipPanel.Setup(inventory.Get(entity));
+            if (inventory.Has(_playerEntity))
+                _equipPanel.Setup(inventory.Get(_playerEntity));
         }
 
         public void BindTimer(IObservable<float> currentTime)

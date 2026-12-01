@@ -57,11 +57,11 @@ namespace UI
 
             var upgradeStates = _generator.GenerateSelection(_inventory, _isLuckyStrike);
 
-            for (int i = 0; i < states.Count; i++)
+            for (int i = 0; i < upgradeStates.Count; i++)
             {
                 var card = _upgradeItems[i];
 
-                card.Setup(states[i]);
+                card.Setup(upgradeStates[i]);
                 card.gameObject.SetActive(true);
             }
 

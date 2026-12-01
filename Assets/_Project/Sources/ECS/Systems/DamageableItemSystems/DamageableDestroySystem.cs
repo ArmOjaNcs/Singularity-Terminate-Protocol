@@ -1,16 +1,18 @@
 using ECS.CommonComponents;
 using ECS.CommonSystems;
+using ECS.DamageableComponents;
 using ECS.EnemyComponents;
 using ECS.ViewComponents;
 using Gameplay;
 using Gameplay.View;
 using Scellecs.Morpeh;
-using ECS.DamageableComponents;
 
 namespace ECS.DamageableItemSystems
 {
     public sealed class DamageableDestroySystem : ISystem
     {
+        private readonly DeathAnimationSubscriptions _deathAnimations;
+
         private Filter _filter;
 
         private Stash<DeathComponent> _deathStash;
@@ -19,7 +21,6 @@ namespace ECS.DamageableItemSystems
         private Stash<AddLootDropEvent> _lootSpawnStash;
         private Stash<PositionComponent> _positionStash;
         private Stash<StatsComponent> _statsStash;
-        private readonly DeathAnimationSubscriptions _deathAnimations;
 
         public DamageableDestroySystem()
         {
@@ -67,7 +68,6 @@ namespace ECS.DamageableItemSystems
         public void Dispose()
         {
             _deathAnimations.Dispose();
-            SpawnLoot(entity);
         }
 
         private void OnDeathPerformed(AnimatedCreature view)
@@ -89,24 +89,22 @@ namespace ECS.DamageableItemSystems
             EntityCleanup.Request(World, entity);
         }
 
-        CommonFunctions.CreateCleanupRequest(World, entity);
-    }
-
-    private void SpawnLoot(Entity entity)
-    {
-        if (_positionStash.Has(entity))
+        private void SpawnLoot(Entity entity)
         {
-            if (_positionStash.Has(entity) && _statsStash.Has(entity))
+            if (_positionStash.Has(entity))
             {
-                Entity lootSpawner = World.CreateEntity();
-                PositionComponent position = _positionStash.Get(entity);
-                StatsComponent stats = _statsStash.Get(entity);
-
-                _lootSpawnStash.Set(lootSpawner, new AddLootDropEvent
+                if (_positionStash.Has(entity) && _statsStash.Has(entity))
                 {
-                    Position = position.Position,
-                    CreatureType = stats.CreatureType,
-                });
+                    Entity lootSpawner = World.CreateEntity();
+                    PositionComponent position = _positionStash.Get(entity);
+                    StatsComponent stats = _statsStash.Get(entity);
+
+                    _lootSpawnStash.Set(lootSpawner, new AddLootDropEvent
+                    {
+                        Position = position.Position,
+                        CreatureType = stats.CreatureType,
+                    });
+                }
             }
         }
     }
