@@ -1,4 +1,3 @@
-using Core.Game;
 using Core.Services;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
@@ -9,19 +8,15 @@ namespace ECS.PlayerSystems
     public sealed class LevelUpSystem : ISystem
     {
         private readonly UIService _uiService;
-        private readonly BattlePause _battlePause;
 
         private Filter _filter;
         private Stash<LevelUpEvent> _levelUpStash;
         private Stash<PlayerInventoryComponent> _inventoryStash;
         private Stash<StatsComponent> _statsStash;
-        private Stash<PauseEvent> _pauseStash;
-        private bool _isPausedByMe;
 
-        public LevelUpSystem(UIService uiService, BattlePause battlePause)
+        public LevelUpSystem(UIService uiService)
         {
             _uiService = uiService;
-            _battlePause = battlePause;
         }
 
         public World World { get; set; }
@@ -31,7 +26,6 @@ namespace ECS.PlayerSystems
             _levelUpStash = World.GetStash<LevelUpEvent>();
             _inventoryStash = World.GetStash<PlayerInventoryComponent>();
             _statsStash = World.GetStash<StatsComponent>();
-            _pauseStash = World.GetStash<PauseEvent>();
 
             _filter = World.Filter
                 .With<LevelUpEvent>()
@@ -40,16 +34,8 @@ namespace ECS.PlayerSystems
 
         public void OnUpdate(float deltaTime)
         {
-            if (_uiService.IsLevelUpScreenOpen)
+            if (_uiService.IsBattleScreenOpen)
                 return;
-
-            if (_filter.IsEmpty())
-            {
-                if (_isPausedByMe)
-                    SetPause(false);
-
-                return;
-            }
 
             foreach (var entity in _filter)
             {
@@ -57,12 +43,9 @@ namespace ECS.PlayerSystems
                 ref var inventory = ref _inventoryStash.Get(levelUp.Owner);
                 ref var stats = ref _statsStash.Get(levelUp.Owner);
 
-                SetPause(true);
-
                 bool isLuckyStrike = UnityEngine.Random.value <= stats.Luck / 100f;
-
-                _uiService.ShowLevelUpScreen(inventory, isLuckyStrike);
-                World.RemoveEntity(entity);
+                if (_uiService.TryShowLevelUpScreen(inventory, isLuckyStrike))
+                    World.RemoveEntity(entity);
 
                 break;
             }
@@ -70,23 +53,6 @@ namespace ECS.PlayerSystems
 
         public void Dispose()
         {
-        }
-
-        private void SetPause(bool value)
-        {
-            Entity pauseEntity = World.CreateEntity();
-
-            _pauseStash.Set(pauseEntity, new PauseEvent
-            {
-                IsActive = value,
-            });
-
-            if (value)
-                _battlePause.TryPause();
-            else
-                _battlePause.Resume();
-
-            _isPausedByMe = value;
         }
     }
 }

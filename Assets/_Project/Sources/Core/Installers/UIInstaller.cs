@@ -33,7 +33,9 @@ namespace Core.Installers
             Container.BindInstance(_levelBar).AsSingle();
             Container.BindInstance(_equipPanel).AsSingle();
             Container.BindInstance(_timerPanel).AsSingle();
-            Container.BindInstance(_addChestDebugButton).AsSingle();
+
+            if (_addChestDebugButton != null)
+                Container.BindInstance(_addChestDebugButton).AsSingle();
         }
     }
 }

@@ -99,7 +99,7 @@ namespace Core.Game
             BattlePresentation presentation,
             LevelBar levelBar,
             EquipPanel equipPanel,
-            AddChestDebugButton addChestDebugButton,
+            [InjectOptional] AddChestDebugButton addChestDebugButton,
             UIService uiService,
             BattleStatistics battleStatistics,
             BattleTime battleTime,
@@ -202,6 +202,8 @@ namespace Core.Game
             AddLifecycleSystems();
             AddBattleSystems();
             AddDebugSystems();
+            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
 
             _world.AddSystemsGroup(0, _gameplaySystems);
         }
@@ -282,13 +284,8 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new ItemScanSystem());
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
 
-            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService, _battlePause));
-            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService, _battlePause));
-
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
-
-            _gameplaySystems.AddSystem(new PauseSystem());
         }
 
         private void AddBattleSystems()
@@ -333,12 +330,8 @@ namespace Core.Game
                 _equipPanel.Setup(inventoryComponent);
             }
 
-            SetDebugUI();
-        }
-
-        private void SetDebugUI()
-        {
-            _addChestDebugButton.Setup(_lootFactory);
+            if (_addChestDebugButton != null)
+                _addChestDebugButton.Setup(_lootFactory);
         }
 
         public void Dispose()

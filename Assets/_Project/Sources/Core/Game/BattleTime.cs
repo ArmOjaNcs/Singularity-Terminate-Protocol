@@ -17,8 +17,6 @@ namespace Core.Game
 
         public float EffectiveScale => _remainingSeconds > 0f ? _temporaryScale : Scale;
 
-        public bool IsPaused { get; private set; }
-
         public void SetScale(float multiplier)
         {
             ValidateScale(multiplier);

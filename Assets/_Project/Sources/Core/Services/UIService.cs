@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using Core.Game;
 using ECS.PlayerComponents;
 using LootConfigs;
 using UI;
@@ -10,89 +10,97 @@ namespace Core.Services
 {
     public class UIService
     {
-        private readonly Dictionary<Component, GameObject> _cachedWindows = new ();
+        private readonly LevelUpScreen _levelUpScreenPrefab;
+        private readonly Transform _levelUpContainer;
         private readonly ChestScreen _chestScreenPrefab;
         private readonly Transform _chestScreenContainer;
-        private DiContainer _container;
-        private LevelUpScreen _levelUpScreenPrefab;
-        private Transform _levelUpContainer;
+        private readonly DiContainer _container;
+        private readonly BattlePause _battlePause;
+
         private LevelUpScreen _levelUpScreen;
         private ChestScreen _chestScreen;
+        private UIScreen _activeBattleScreen;
 
         public UIService(
             LevelUpScreen levelUpScreenPrefab,
             Transform levelUpContainer,
             ChestScreen chestScreenPrefab,
             Transform chestScreenContainer,
-            DiContainer container)
+            DiContainer container,
+            BattlePause battlePause)
         {
             _levelUpScreenPrefab = levelUpScreenPrefab;
             _levelUpContainer = levelUpContainer;
-
-            _chestScreenContainer = chestScreenContainer;
             _chestScreenPrefab = chestScreenPrefab;
-
+            _chestScreenContainer = chestScreenContainer;
             _container = container;
+            _battlePause = battlePause;
         }
 
-        public bool IsLevelUpScreenOpen { get; private set; }
+        public bool IsBattleScreenOpen => !ReferenceEquals(_activeBattleScreen, null);
 
-        public bool IsChestScreenOpen { get; private set; }
-
-        public void ShowLevelUpScreen(PlayerInventoryComponent inventoryComponent, bool isLuckyStrike)
+        public bool TryShowLevelUpScreen(PlayerInventoryComponent inventoryComponent, bool isLuckyStrike)
         {
-            if (_levelUpScreen == null)
-            {
-                _levelUpScreen = _container.InstantiatePrefabForComponent<LevelUpScreen>(
-                    _levelUpScreenPrefab, _levelUpContainer);
-            }
-
-            _levelUpScreen.Setup(inventoryComponent, isLuckyStrike);
-
-            IsLevelUpScreenOpen = true;
+            return TryShowBattleScreen(ref _levelUpScreen, _levelUpScreenPrefab, _levelUpContainer,
+                screen => screen.Setup(inventoryComponent, isLuckyStrike));
         }
 
         public void HideLevelUpScreen()
         {
-            if (!IsLevelUpScreenOpen)
-                return;
-
-            if (_levelUpScreen != null)
-                _levelUpScreen.Close();
-
-            IsLevelUpScreenOpen = false;
+            HideBattleScreen(_levelUpScreen);
         }
 
-        public void ShowChestScreen(float luck, LootChestDropItem config)
+        public bool TryShowChestScreen(float luck, LootChestDropItem config)
         {
-            if (_chestScreen == null)
-            {
-                GameObject chestScreen = GetOrCreateWindow(_chestScreenPrefab, _chestScreenContainer);
-
-                _chestScreen = chestScreen.GetComponent<ChestScreen>();
-            }
-
-            _chestScreen.Setup(luck, config);
-
-            IsChestScreenOpen = true;
+            return TryShowBattleScreen(ref _chestScreen, _chestScreenPrefab, _chestScreenContainer,
+                screen => screen.Setup(luck, config));
         }
 
         public void HideChestScreen()
         {
-            IsChestScreenOpen = false;
-            _chestScreen.Close();
+            HideBattleScreen(_chestScreen);
         }
 
-        private GameObject GetOrCreateWindow(UIScreen prefab, Transform container)
+        private bool TryShowBattleScreen<T>(ref T screen, T prefab, Transform container, Action<T> setup)
+            where T : UIScreen
         {
-            if (_cachedWindows.TryGetValue(prefab, out GameObject activeWindow))
-                return activeWindow;
+            if (IsBattleScreenOpen || !_battlePause.TryPause())
+                return false;
 
-            GameObject spawnedInstance = _container.InstantiatePrefab(prefab, container);
+            try
+            {
+                if (screen == null)
+                    screen = _container.InstantiatePrefabForComponent<T>(prefab, container);
 
-            _cachedWindows[prefab] = spawnedInstance;
+                setup(screen);
+                _activeBattleScreen = screen;
+                return true;
+            }
+            catch
+            {
+                if (screen != null)
+                    screen.gameObject.SetActive(false);
 
-            return spawnedInstance;
+                _battlePause.Resume();
+                throw;
+            }
+        }
+
+        private void HideBattleScreen(UIScreen screen)
+        {
+            if (!IsBattleScreenOpen || !ReferenceEquals(_activeBattleScreen, screen))
+                return;
+
+            try
+            {
+                if (screen != null)
+                    screen.Close();
+            }
+            finally
+            {
+                _activeBattleScreen = null;
+                _battlePause.Resume();
+            }
         }
     }
 }
