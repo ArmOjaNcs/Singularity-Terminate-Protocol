@@ -9,5 +9,6 @@ namespace UpgradeConfigs
     {
         public WeaponType Type;
         public WeaponConfig Config;
+        public bool IsEvolution;
     }
 }

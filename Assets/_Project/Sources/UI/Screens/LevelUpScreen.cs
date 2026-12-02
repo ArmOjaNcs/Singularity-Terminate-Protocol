@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using Core.Services.Upgrade;
 using DG.Tweening;
 using ECS.PlayerComponents;
 using UnityEngine;
 using Zenject;
-using Core.Services.Upgrade;
 
 namespace UI
 {
@@ -55,7 +55,7 @@ namespace UI
 
             gameObject.SetActive(true);
 
-            var upgradeStates = _generator.GenerateSelection(_inventory, _isLuckyStrike);
+            var upgradeStates = _generator.GetLevelUpgrades(_inventory, _isLuckyStrike);
 
             for (int i = 0; i < upgradeStates.Count; i++)
             {

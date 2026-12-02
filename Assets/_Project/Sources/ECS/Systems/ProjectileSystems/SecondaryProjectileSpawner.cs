@@ -41,7 +41,7 @@ namespace ECS.ProjectileSystems
                 _armageddonSubmunitionViews = factory.CreateViewPool(cluster.SubmunitionPrefab, cluster.PoolCapacity);
             }
 
-            if (factory.TryGetDefinition(WeaponType.ShrapnelStorm, out ProjectileFactory.Definition shrapnel) &&
+            if (factory.TryGetDefinition(WeaponType.FlackStorm, out ProjectileFactory.Definition shrapnel) &&
                 shrapnel.Config is ShrapnelStormProjectileConfig storm)
             {
                 _shrapnelFragmentViews = factory.CreateViewPool(storm.FragmentPrefab, storm.PoolCapacity);

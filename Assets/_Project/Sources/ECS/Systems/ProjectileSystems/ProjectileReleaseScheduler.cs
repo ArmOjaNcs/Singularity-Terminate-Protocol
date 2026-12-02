@@ -70,7 +70,7 @@ namespace ECS.ProjectileSystems
             // CreationSystem also updates a newly started attack in this tick.
             creation = new ProjectileCreationComponent
             {
-                ElapsedTime = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
+                ElapsedTime = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.FlackStorm
                     ? -currentUpdateDeltaTime
                     : 0f,
                 RemainingCount = usesSwordAttack ? Mathf.Max(0, releaseCount - 1) : releaseCount,
@@ -198,7 +198,7 @@ namespace ECS.ProjectileSystems
                 return;
             }
 
-            float timingTolerance = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.ShrapnelStorm
+            float timingTolerance = weaponType is WeaponType.GrenadeLauncher or WeaponType.Armageddon6 or WeaponType.FlackStorm
                 ? BurstTimingTolerance
                 : 0f;
             float interval = attack.CycleInterval;

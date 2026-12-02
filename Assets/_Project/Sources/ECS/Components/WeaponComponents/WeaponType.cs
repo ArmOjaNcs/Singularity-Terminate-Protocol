@@ -21,32 +21,9 @@ namespace ECS.WeaponComponents
         BladeGuard = 16,
         Volt = 17,
         OmegaRipper = 18,
-        TacticalComplex = 19,
+        Jericho = 19,
         Armageddon6 = 20,
-        ShrapnelStorm = 21,
+        FlackStorm = 21,
         Volcano = 22,
-    }
-
-    public static class WeaponTypeExtensions
-    {
-        public static bool IsTurret(this WeaponType type)
-        {
-            return type == WeaponType.Turret || type == WeaponType.ElectricTurret;
-        }
-
-        public static bool UsesRipperAttack(this WeaponType type)
-        {
-            return type == WeaponType.Ripper || type == WeaponType.OmegaRipper;
-        }
-
-        public static bool UsesSwordAttack(this WeaponType type)
-        {
-            return type == WeaponType.Sword || type == WeaponType.Shuriken;
-        }
-
-        public static bool UsesOrbitAttack(this WeaponType type)
-        {
-            return type == WeaponType.Axe || type == WeaponType.BladeGuard;
-        }
     }
 }

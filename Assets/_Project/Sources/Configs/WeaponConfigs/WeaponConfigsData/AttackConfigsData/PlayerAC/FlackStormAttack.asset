@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 53e4892c4eeb58b4c9097e58712adab9, type: 3}
-  m_Name: ShrapnelStormAttack
-  m_EditorClassIdentifier:
+  m_Name: FlackStormAttack
+  m_EditorClassIdentifier: 
   CyclesPerAttack: 3
   ShotsPerCycle: 6
   MaxCyclesPerAttack: 4

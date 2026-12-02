@@ -104,8 +104,8 @@ namespace ECS.CommonSystems
                     continue;
                 }
 
-                bool isShrapnelStorm = _weaponStash.Has(entity) &&
-                    _weaponStash.Get(entity).Type == WeaponType.ShrapnelStorm;
+                bool isFlackStorm = _weaponStash.Has(entity) &&
+                    _weaponStash.Get(entity).Type == WeaponType.FlackStorm;
                 FindTarget(
                     position.Position,
                     attack.TargetSearchRadius,
@@ -114,8 +114,8 @@ namespace ECS.CommonSystems
                         : 0f,
                     attack.Trajectory.FlightDistanceTolerance,
                     attack.TargetTypes,
-                    sequence.IsActive && !isShrapnelStorm ? sequence.VisitedTargets : null,
-                    isShrapnelStorm,
+                    sequence.IsActive && !isFlackStorm ? sequence.VisitedTargets : null,
+                    isFlackStorm,
                     ref target);
             }
         }

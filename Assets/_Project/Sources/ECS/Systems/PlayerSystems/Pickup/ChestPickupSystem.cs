@@ -12,6 +12,7 @@ namespace ECS.PlayerSystems
         private Filter _filter;
         private Stash<ChestPickupEvent> _chestPickupStash;
         private Stash<StatsComponent> _statsStash;
+        private Stash<PlayerInventoryComponent> _inventoryStash;
 
         public ChestPickupSystem(UIService uiService)
         {
@@ -24,6 +25,7 @@ namespace ECS.PlayerSystems
         {
             _chestPickupStash = World.GetStash<ChestPickupEvent>();
             _statsStash = World.GetStash<StatsComponent>();
+            _inventoryStash = World.GetStash<PlayerInventoryComponent>();
 
             _filter = World.Filter
                 .With<ChestPickupEvent>()
@@ -39,8 +41,9 @@ namespace ECS.PlayerSystems
             {
                 ref var chestPickup = ref _chestPickupStash.Get(entity);
                 ref var stats = ref _statsStash.Get(chestPickup.Owner);
+                ref var inventory = ref _inventoryStash.Get(chestPickup.Owner);
 
-                if (_uiService.TryShowChestScreen(stats.Luck, chestPickup.Config))
+                if (_uiService.TryShowChestScreen(inventory, stats.Luck, chestPickup.Config))
                     World.RemoveEntity(entity);
 
                 break;

@@ -34,7 +34,7 @@ MonoBehaviour:
     MaxHealth: 100000
     HealthRegeneration: 2
     Damage: 5
-    Luck: 50
+    Luck: 100
     Defence: 1
     Speed: 5
   WeaponConfig:

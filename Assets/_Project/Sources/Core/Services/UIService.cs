@@ -41,8 +41,7 @@ namespace Core.Services
 
         public bool TryShowLevelUpScreen(PlayerInventoryComponent inventoryComponent, bool isLuckyStrike)
         {
-            return TryShowBattleScreen(ref _levelUpScreen, _levelUpScreenPrefab, _levelUpContainer,
-                screen => screen.Setup(inventoryComponent, isLuckyStrike));
+            return TryShowBattleScreen(ref _levelUpScreen, _levelUpScreenPrefab, _levelUpContainer, screen => screen.Setup(inventoryComponent, isLuckyStrike));
         }
 
         public void HideLevelUpScreen()
@@ -50,10 +49,9 @@ namespace Core.Services
             HideBattleScreen(_levelUpScreen);
         }
 
-        public bool TryShowChestScreen(float luck, LootChestDropItem config)
+        public bool TryShowChestScreen(PlayerInventoryComponent inventoryComponent, float luck, LootChestDropItem config)
         {
-            return TryShowBattleScreen(ref _chestScreen, _chestScreenPrefab, _chestScreenContainer,
-                screen => screen.Setup(luck, config));
+            return TryShowBattleScreen(ref _chestScreen, _chestScreenPrefab, _chestScreenContainer, screen => screen.Setup(inventoryComponent, luck, config));
         }
 
         public void HideChestScreen()

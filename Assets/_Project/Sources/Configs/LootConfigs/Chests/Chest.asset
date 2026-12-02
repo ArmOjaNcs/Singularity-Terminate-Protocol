@@ -25,13 +25,13 @@ MonoBehaviour:
     UpgradesCount: 1
   - Type: 1
     DropChance: 10
-    LuckImpact: 0
+    LuckImpact: 50
     MinCredits: 300
     MaxCredits: 500
     UpgradesCount: 3
   - Type: 2
     DropChance: 1
-    LuckImpact: 0
+    LuckImpact: 100
     MinCredits: 500
     MaxCredits: 1000
     UpgradesCount: 5

@@ -171,7 +171,7 @@ namespace ECS.ProjectileSystems
         private IProjectileCreator CreateCreator(ProjectileConfig config)
         {
             if (config is TacticalComplexProjectileConfig tacticalConfig &&
-                config.WeaponType == WeaponType.TacticalComplex)
+                config.WeaponType == WeaponType.Jericho)
             {
                 return new TacticalComplexProjectileCreator(_world, tacticalConfig);
             }

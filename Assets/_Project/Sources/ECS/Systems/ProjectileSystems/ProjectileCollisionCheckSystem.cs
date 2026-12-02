@@ -112,7 +112,7 @@ namespace ECS.ProjectileSystems
                 Vector3 projectilePosition = ColliderGeometry.GetColliderWorldCenter(
                     _positionStash.Get(projectile).Position, projectileCollider);
                 bool isShrapnelFragment = _shrapnelStash.Has(projectile);
-                bool isShrapnelCharge = projectileComponent.WeaponType == WeaponType.ShrapnelStorm &&
+                bool isShrapnelCharge = projectileComponent.WeaponType == WeaponType.FlackStorm &&
                     !isShrapnelFragment;
                 bool hitViewport = false;
                 if (isShrapnelCharge)

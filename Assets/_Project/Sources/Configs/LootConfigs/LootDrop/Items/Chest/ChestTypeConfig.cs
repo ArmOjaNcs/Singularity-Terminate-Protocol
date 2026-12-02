@@ -4,9 +4,10 @@ using UnityEngine;
 namespace LootConfigs
 {
     [Serializable]
-    public struct ChestTypeConfig
+    public class ChestTypeConfig
     {
         public ChestTypes Type;
+        public Color Color;
 
         [Tooltip("Шанс выпадения (например: Редкий = 70, Эпический = 25, Легендарный = 5)")]
         [Min(1)] public int DropChance;

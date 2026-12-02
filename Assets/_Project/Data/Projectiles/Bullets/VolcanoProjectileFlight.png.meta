@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 21.0526314
+  spritePixelsToUnits: 21.052631
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -106,6 +106,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -118,7 +131,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -127,7 +140,7 @@ TextureImporter:
       spriteID: 9b25dc345f43d4840800000000000000
       internalID: 5209878571946693305
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -139,7 +152,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -148,7 +161,7 @@ TextureImporter:
       spriteID: 7034c2349665d3740800000000000000
       internalID: 5133354160370762503
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -160,7 +173,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -169,7 +182,7 @@ TextureImporter:
       spriteID: 00779a45f2fd50240800000000000000
       internalID: 4757453975763646208
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -181,7 +194,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -190,7 +203,7 @@ TextureImporter:
       spriteID: 486b5e3f7902a8b40800000000000000
       internalID: 5443198936634734212
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -202,7 +215,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -211,7 +224,7 @@ TextureImporter:
       spriteID: b6b34296605287640800000000000000
       internalID: 5077849289324247915
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -223,7 +236,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -232,7 +245,7 @@ TextureImporter:
       spriteID: aa97d3d2b787e3040800000000000000
       internalID: 4629269937418762666
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -244,7 +257,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -253,7 +266,7 @@ TextureImporter:
       spriteID: 6cb5cb06144590640800000000000000
       internalID: 5046657497217915846
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -265,7 +278,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -274,7 +287,7 @@ TextureImporter:
       spriteID: 7ff1d8894b0b4a440800000000000000
       internalID: 4946272580459634679
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -286,7 +299,7 @@ TextureImporter:
         width: 344
         height: 96
       alignment: 9
-      pivot: {x: 0.674418628, y: 0.479166667}
+      pivot: {x: 0.6744186, y: 0.47916666}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -295,16 +308,16 @@ TextureImporter:
       spriteID: 0606aabfc15826a40800000000000000
       internalID: 5359992866052137056
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
     physicsShape: []
     bones: []
-    spriteID:
+    spriteID: 
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -318,8 +331,8 @@ TextureImporter:
       VolcanoProjectileFlight_02: 5046657497217915846
       VolcanoProjectileFlight_02_Trail1: 4946272580459634679
       VolcanoProjectileFlight_02_Trail2: 5359992866052137056
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1b14ce4776afc1c4da735d705aacc21d, type: 3}
-  m_Name: ShrapnelStormWeapon
-  m_EditorClassIdentifier:
+  m_Name: FlackStormWeapon
+  m_EditorClassIdentifier: 
   Type: 21
   AttackConfig: {fileID: 11400000, guid: a3963e9a87ddbc3575c1e2e4c8980616, type: 2}
   Effects: []

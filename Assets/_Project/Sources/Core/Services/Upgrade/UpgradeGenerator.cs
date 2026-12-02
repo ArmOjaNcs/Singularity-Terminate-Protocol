@@ -35,7 +35,7 @@ namespace Core.Services.Upgrade
             _skillUpgrades = skillUpgrades;
         }
 
-        public List<UpgradeState> GenerateSelection(PlayerInventoryComponent inventory, bool isLuckyStrike)
+        public List<UpgradeState> GetLevelUpgrades(PlayerInventoryComponent inventory, bool isLuckyStrike)
         {
             _upgradeConfigs.Clear();
 
@@ -44,6 +44,20 @@ namespace Core.Services.Upgrade
             GetWeaponUpgrades(inventory);
 
             int count = isLuckyStrike ? LuckyItemsAmount : ItemsAmount;
+
+            if (_upgradeConfigs.Count > 0)
+                return _upgradeConfigs.OrderBy(x => Random.value).Take(count).ToList();
+
+            return null;
+        }
+
+        public List<UpgradeState> GetChestUpgrades(PlayerInventoryComponent inventory, int count)
+        {
+            _upgradeConfigs.Clear();
+
+            GetSkillUpgrades(inventory);
+            GetNewWeaponUpgrades(inventory);
+            GetWeaponUpgrades(inventory);
 
             if (_upgradeConfigs.Count > 0)
                 return _upgradeConfigs.OrderBy(x => Random.value).Take(count).ToList();
