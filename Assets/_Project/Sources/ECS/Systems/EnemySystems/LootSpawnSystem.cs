@@ -35,7 +35,7 @@ namespace ECS.EnemySystems
             {
                 ref var addLootEvent = ref _addLootStash.Get(entity);
 
-                _lootFactory.Create(addLootEvent.CreatureType, addLootEvent.Position);
+                _lootFactory.Create(addLootEvent.CreatureType, addLootEvent.Position, addLootEvent.IsDropRequired);
 
                 World.RemoveEntity(entity);
             }

@@ -15,7 +15,7 @@ namespace UI
         private IDisposable _subscription;
 
         [Inject]
-        private void Construct(BattleStatistics statistics)
+        public void Construct(BattleStatistics statistics)
         {
             _statistics = statistics;
             if (isActiveAndEnabled)

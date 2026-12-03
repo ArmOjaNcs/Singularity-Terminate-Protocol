@@ -13,12 +13,14 @@ namespace Core.Services.Upgrade
         private const int ItemsAmount = 3;
         private const int LuckyItemsAmount = 4;
         private readonly List<NewWeaponUpgradeConfig> _weapons;
+        private readonly List<NewWeaponUpgradeConfig> _evolutionWeapons;
         private readonly List<WeaponStatUpgradeConfig> _weaponUpgrades;
 
         private readonly List<NewTurretUpgradeConfig> _turrets;
         private readonly List<TurretStatUpgradeConfig> _turretUpgrades;
 
         private readonly List<SkillUpgradeConfig> _skillUpgrades;
+        private readonly List<ExtendedUpgradeConfig> _additionalUpgrades;
         private readonly List<UpgradeState> _upgradeConfigs = new ();
 
         public UpgradeGenerator(
@@ -26,13 +28,16 @@ namespace Core.Services.Upgrade
             List<WeaponStatUpgradeConfig> weaponUpgrades,
             List<NewTurretUpgradeConfig> turrets,
             List<TurretStatUpgradeConfig> turretUpgrades,
-            List<SkillUpgradeConfig> skillUpgrades)
+            List<SkillUpgradeConfig> skillUpgrades,
+            List<ExtendedUpgradeConfig> additionalUpgrades)
         {
             _weapons = weapons;
+            _evolutionWeapons = _weapons.Where(item => item.IsEvolution == true).ToList();
             _weaponUpgrades = weaponUpgrades;
             _turrets = turrets;
             _turretUpgrades = turretUpgrades;
             _skillUpgrades = skillUpgrades;
+            _additionalUpgrades = additionalUpgrades;
         }
 
         public List<UpgradeState> GetLevelUpgrades(PlayerInventoryComponent inventory, bool isLuckyStrike)
@@ -45,10 +50,10 @@ namespace Core.Services.Upgrade
 
             int count = isLuckyStrike ? LuckyItemsAmount : ItemsAmount;
 
-            if (_upgradeConfigs.Count > 0)
-                return _upgradeConfigs.OrderBy(x => Random.value).Take(count).ToList();
+            if (_upgradeConfigs.Count < count)
+                GetAdditionalUpgrades(count - _upgradeConfigs.Count);
 
-            return null;
+            return _upgradeConfigs.OrderBy(x => Random.value).Take(count).ToList();
         }
 
         public List<UpgradeState> GetChestUpgrades(PlayerInventoryComponent inventory, int count)
@@ -146,24 +151,23 @@ namespace Core.Services.Upgrade
         }
 
         private void AddNewWeaponUpgrades<T>(List<T> upgrades, PlayerInventoryComponent inventory)
-            where T : ExtendedUpgradeConfig
+            where T : NewWeaponUpgradeConfig
         {
             ReactiveDictionary<string, int> activeDictionary = new ReactiveDictionary<string, int>();
             int currentWeaponsAmount = 0;
             int maxWeaponsAmount = 0;
-
-            if (upgrades is List<NewWeaponUpgradeConfig>)
-            {
-                activeDictionary = inventory.ActiveWeapons;
-                currentWeaponsAmount = inventory.CurrentWeaponsAmount;
-                maxWeaponsAmount = inventory.MaxWeapons.Value;
-            }
 
             if (upgrades is List<NewTurretUpgradeConfig>)
             {
                 activeDictionary = inventory.ActiveTurrets;
                 currentWeaponsAmount = inventory.CurrentTurretsAmount;
                 maxWeaponsAmount = inventory.MaxTurrets.Value;
+            }
+            else
+            {
+                activeDictionary = inventory.ActiveWeapons;
+                currentWeaponsAmount = inventory.CurrentWeaponsAmount;
+                maxWeaponsAmount = inventory.MaxWeapons.Value;
             }
 
             foreach (var upgrade in upgrades)
@@ -174,7 +178,7 @@ namespace Core.Services.Upgrade
                 bool hasUpgrade = activeDictionary.TryGetValue(upgrade.UpgradeId, out int currentLevel);
                 bool hasMaxWeapons = currentLevel == 0 && currentWeaponsAmount == maxWeaponsAmount;
 
-                if (hasUpgrade || hasMaxWeapons)
+                if (hasUpgrade || hasMaxWeapons || upgrade.IsEvolution)
                     continue;
 
                 if (upgrade.RequiredUpgradeIds != null && upgrade.RequiredUpgradeIds.Count > 0)
@@ -190,6 +194,24 @@ namespace Core.Services.Upgrade
                     Description = upgrade.Description,
                     CurrentLevel = currentLevel,
                     Config = upgrade,
+                };
+
+                _upgradeConfigs.Add(upgradeState);
+            }
+        }
+
+        private void GetAdditionalUpgrades(int count)
+        {
+            for (int i = 0; i < count;  i++)
+            {
+                var additionalUpgrade = _additionalUpgrades[UnityEngine.Random.Range(0, _additionalUpgrades.Count)];
+
+                UpgradeState upgradeState = new UpgradeState
+                {
+                    Title = additionalUpgrade.Title,
+                    Icon = additionalUpgrade.Icon,
+                    Description = additionalUpgrade.Description,
+                    Config = additionalUpgrade,
                 };
 
                 _upgradeConfigs.Add(upgradeState);

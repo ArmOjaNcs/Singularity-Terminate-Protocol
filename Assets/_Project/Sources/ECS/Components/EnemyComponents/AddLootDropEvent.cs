@@ -1,6 +1,6 @@
+using ECS.CommonComponents;
 using Scellecs.Morpeh;
 using UnityEngine;
-using ECS.CommonComponents;
 
 namespace ECS.EnemyComponents
 {
@@ -8,5 +8,6 @@ namespace ECS.EnemyComponents
     {
         public Vector3 Position;
         public CreatureType CreatureType;
+        public bool IsDropRequired;
     }
 }

@@ -16,4 +16,4 @@ MonoBehaviour:
   Type: 0
   Prefab: {fileID: -848737512566383975, guid: cb7b470577cdd9a4cbe663a125d02d03, type: 3}
   PoolCapacity: 10
-  AddExpAmount: 10
+  Amount: 25

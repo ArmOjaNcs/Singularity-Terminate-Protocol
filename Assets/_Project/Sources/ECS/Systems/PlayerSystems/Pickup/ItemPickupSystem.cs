@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using ECS.ViewComponents;
 using Gameplay.Items;
@@ -20,6 +21,8 @@ namespace ECS.PlayerSystems
         private Stash<PlayerViewComponent> _playerViewStash;
 
         private Stash<AddExperienceEvent> _addXpStash;
+        private Stash<BattleStatisticComponent> _battleStatisticsStash;
+        private Stash<AddHealthEvent> _addHealthStash;
         private Stash<ChestPickupEvent> _chestPickupStash;
         private LootFactory _lootFactory;
 
@@ -35,6 +38,8 @@ namespace ECS.PlayerSystems
             _itemPickupStash = World.GetStash<ItemPickupComponent>();
             _pickupEventStash = World.GetStash<ItemPickupEvent>();
             _addXpStash = World.GetStash<AddExperienceEvent>();
+            _battleStatisticsStash = World.GetStash<BattleStatisticComponent>();
+            _addHealthStash = World.GetStash<AddHealthEvent>();
             _chestPickupStash = World.GetStash<ChestPickupEvent>();
             _playerViewStash = World.GetStash<PlayerViewComponent>();
             _itemViewStash = World.GetStash<ItemViewComponent>();
@@ -108,44 +113,82 @@ namespace ECS.PlayerSystems
                         if (itemTransform != null)
                             _lootFactory.Release(view);
 
-                        if (World.IsDisposed(looter) == false)
-                        {
-                            if (item.Type == ItemTypes.ExperienceGem)
-                            {
-                                int xpAmount = _addXpStash.Has(itemEntity) ? _addXpStash.Get(itemEntity).Amount : 0;
-
-                                if (xpAmount > 0)
-                                {
-                                    Entity xpEventEntity = World.CreateEntity();
-
-                                    _addXpStash.Set(xpEventEntity, new AddExperienceEvent
-                                    {
-                                        LooterEntity = looter,
-                                        Amount = xpAmount,
-                                    });
-                                }
-                                else
-                                {
-                                    throw new ArgumentNullException($"Не указано кол-во опыта для {itemEntity}");
-                                }
-                            }
-
-                            if (item.Type == ItemTypes.LootChest)
-                            {
-                                Entity chestPickupEntity = World.CreateEntity();
-
-                                _chestPickupStash.Set(chestPickupEntity, new ChestPickupEvent
-                                {
-                                    Owner = looter,
-                                    Config = item as LootChestDropItem,
-                                });
-                            }
-                        }
-
-                        if (World.IsDisposed(itemEntity) == false)
-                            World.RemoveEntity(itemEntity);
+                        PickupItem(itemEntity, looter, item);
                     });
                 });
+        }
+
+        private void PickupItem(Entity itemEntity, Entity looter, LootDropItem item)
+        {
+            if (World.IsDisposed(looter) == false)
+            {
+                if (item.Type == ItemTypes.ExperienceGem)
+                    AddExperience(itemEntity, looter);
+
+                if (item.Type == ItemTypes.LootChest)
+                    HandleChestPickup(looter, item);
+
+                if (item.Type == ItemTypes.MoneyCase)
+                    AddMoney(itemEntity, item as LootAddValueItem);
+
+                if (item.Type == ItemTypes.MedKit)
+                    AddHealth(itemEntity, looter, item as LootAddValueItem);
+            }
+
+            if (World.IsDisposed(itemEntity) == false)
+                World.RemoveEntity(itemEntity);
+        }
+
+        private void AddExperience(Entity itemEntity, Entity looter)
+        {
+            int xpAmount = _addXpStash.Has(itemEntity) ? _addXpStash.Get(itemEntity).Amount : 0;
+
+            if (xpAmount > 0)
+            {
+                Entity xpEventEntity = World.CreateEntity();
+
+                _addXpStash.Set(xpEventEntity, new AddExperienceEvent
+                {
+                    LooterEntity = looter,
+                    Amount = xpAmount,
+                });
+            }
+            else
+            {
+                throw new ArgumentNullException($"Не указано кол-во опыта для {itemEntity}");
+            }
+        }
+
+        private void HandleChestPickup(Entity looter, LootDropItem item)
+        {
+            Entity chestPickupEntity = World.CreateEntity();
+
+            _chestPickupStash.Set(chestPickupEntity, new ChestPickupEvent
+            {
+                Owner = looter,
+                Config = item as LootChestDropItem,
+            });
+        }
+
+        private void AddMoney(Entity itemEntity, LootAddValueItem item)
+        {
+            Entity addMoneyEventEntity = World.CreateEntity();
+
+            _battleStatisticsStash.Set(addMoneyEventEntity, new BattleStatisticComponent
+            {
+                GainedCredits = item.Amount,
+            });
+        }
+
+        private void AddHealth(Entity itemEntity, Entity looter, LootAddValueItem item)
+        {
+            Entity addMoneyEventEntity = World.CreateEntity();
+
+            _addHealthStash.Set(addMoneyEventEntity, new AddHealthEvent
+            {
+                LooterEntity = looter,
+                Amount = item.Amount,
+            });
         }
     }
 }

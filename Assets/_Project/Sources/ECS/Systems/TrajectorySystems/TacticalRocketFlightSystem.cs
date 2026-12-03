@@ -145,7 +145,7 @@ namespace ECS.TrajectorySystems
             float bestDistance = float.PositiveInfinity;
             foreach (Entity enemy in _enemies)
             {
-                if (_healthStash.Get(enemy).Current <= 0f)
+                if (_healthStash.Get(enemy).Current.Value <= 0f)
                     continue;
 
                 Vector2 offset = _positionStash.Get(enemy).Position - position;
@@ -175,7 +175,7 @@ namespace ECS.TrajectorySystems
         private bool IsAlive(Entity target)
         {
             return !World.IsDisposed(target) && _enemies.Has(target) &&
-                   _healthStash.Get(target).Current > 0f;
+                   _healthStash.Get(target).Current.Value > 0f;
         }
 
         private void Detonate(Entity entity, ref ProjectileComponent rocket, float duration)
@@ -193,6 +193,5 @@ namespace ECS.TrajectorySystems
             if (_viewStash.Has(entity) && _viewStash.Get(entity).View is ExplosiveProjectileView view)
                 view.BeginExplosion();
         }
-
     }
 }

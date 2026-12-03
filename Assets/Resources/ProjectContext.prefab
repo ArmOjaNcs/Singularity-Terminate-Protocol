@@ -90,9 +90,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eca7c3fcc2e9ed37d4be5c4aad4c46ce, type: 2}
   - {fileID: 11400000, guid: 3354b6757fb479261130584102ed706a, type: 2}
   - {fileID: 11400000, guid: 08d968b4722790cc470e1eff7ad282d6, type: 2}
+  _evolutionWeapons:
+  - {fileID: 11400000, guid: eca7c3fcc2e9ed37d4be5c4aad4c46ce, type: 2}
+  - {fileID: 11400000, guid: 3354b6757fb479261130584102ed706a, type: 2}
+  - {fileID: 11400000, guid: a373634bcdbb4cfaad49820a89826bab, type: 2}
+  - {fileID: 11400000, guid: 08d968b4722790cc470e1eff7ad282d6, type: 2}
   _weaponUpgrades:
   - {fileID: 11400000, guid: b712a36cdfbe4b54eaba214b67a135fd, type: 2}
   - {fileID: 11400000, guid: 44a1866a05c7fe84eac93a464a9b5e79, type: 2}
+  - {fileID: 11400000, guid: 9388b24b19604f944947a75618ef6caa, type: 2}
+  - {fileID: 11400000, guid: 319e6c3aa503ae44e9510b00cbd49ada, type: 2}
+  - {fileID: 11400000, guid: ec1a2a8c01835dc4d8fbd26e4bb5b808, type: 2}
   _turrets:
   - {fileID: 11400000, guid: e9e7f6c4a48bbbc4e8b56a4f9513a050, type: 2}
   - {fileID: 11400000, guid: 22c84ca074569fa4cac4e43de1486b47, type: 2}

@@ -1,5 +1,5 @@
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using ECS.WeaponComponents;
 using Scellecs.Morpeh;
 using UniRx;
@@ -62,13 +62,16 @@ namespace ECS.CommonComponents
                     break;
                 case DamageType.Effect:
                     TotalEffectDamage += statistic.Damage;
+
                     if (statistic.Context.EffectType != EffectType.None)
                     {
                         AddDamage(_damageByEffect, statistic.Context.EffectType, statistic.Damage);
-                        AddDamage(_effectDamageByWeapon,
+                        AddDamage(
+                            _effectDamageByWeapon,
                             new WeaponEffectKey(statistic.Context.Weapon, statistic.Context.EffectType),
                             statistic.Damage);
                     }
+
                     break;
             }
         }
@@ -116,8 +119,7 @@ namespace ECS.CommonComponents
 
         public float GetEffectDamage(Entity weapon, EffectType effect)
         {
-            return GetDamage(_effectDamageByWeapon,
-                new WeaponEffectKey(weapon, effect));
+            return GetDamage(_effectDamageByWeapon, new WeaponEffectKey(weapon, effect));
         }
 
         public void Clear()

@@ -202,8 +202,6 @@ namespace Core.Game
             AddLifecycleSystems();
             AddBattleSystems();
             AddDebugSystems();
-            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
-            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
 
             _world.AddSystemsGroup(0, _gameplaySystems);
         }
@@ -283,9 +281,13 @@ namespace Core.Game
 
             _gameplaySystems.AddSystem(new ItemScanSystem());
             _gameplaySystems.AddSystem(new ItemPickupSystem(_lootFactory));
+            _gameplaySystems.AddSystem(new ChestPickupSystem(_uiService));
 
             _gameplaySystems.AddSystem(new PlayerExperienceSystem());
             _gameplaySystems.AddSystem(new PlayerUpgradeSystem(_weaponFactory));
+            _gameplaySystems.AddSystem(new LevelUpSystem(_uiService));
+
+            _gameplaySystems.AddSystem(new PlayerHealingSystem());
         }
 
         private void AddBattleSystems()

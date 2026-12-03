@@ -2,6 +2,7 @@ using Configs;
 using ECS.CommonComponents;
 using ECS.WeaponSystems;
 using Scellecs.Morpeh;
+using UniRx;
 using UnityEngine;
 using WeaponConfigs;
 
@@ -67,12 +68,13 @@ namespace Gameplay.Creatures
                 Damage = baseStats.Damage,
                 Luck = baseStats.Luck,
                 Defence = baseStats.Defence,
-                Speed = baseStats.Speed
+                Speed = baseStats.Speed,
             });
 
             _healthStash.Set(entity, new HealthComponent
             {
-                Current = baseStats.MaxHealth
+                Current = new ReactiveProperty<float>(baseStats.MaxHealth),
+                Max = new ReactiveProperty<float>(baseStats.MaxHealth),
             });
         }
 
@@ -83,12 +85,12 @@ namespace Gameplay.Creatures
         {
             _movementStash.Set(entity, new MovementComponent
             {
-                Direction = Vector3.zero
+                Direction = Vector3.zero,
             });
 
             _positionStash.Set(entity, new PositionComponent
             {
-                Position = position
+                Position = position,
             });
 
             ColliderConfig hitBoxConfig = config.HitBox;
@@ -97,16 +99,16 @@ namespace Gameplay.Creatures
 
             _hitBoxStash.Set(entity, new HitBoxComponent
             {
-                Collider = CreateCollider(hitBoxConfig)
+                Collider = CreateCollider(hitBoxConfig),
             });
 
             _navigationBoxStash.Set(entity, new NavigationBoxComponent
             {
-                Collider = CreateCollider(navigationBoxConfig)
+                Collider = CreateCollider(navigationBoxConfig),
             });
         }
 
-        private static ColliderComponent CreateCollider(ColliderConfig config)
+        private ColliderComponent CreateCollider(ColliderConfig config)
         {
             return new ColliderComponent
             {
@@ -116,7 +118,7 @@ namespace Gameplay.Creatures
                 Size = config.Size,
                 Center = config.Center,
                 Angle = 0f,
-                CapsuleOrientation = config.CapsuleOrientation
+                CapsuleOrientation = config.CapsuleOrientation,
             };
         }
     }

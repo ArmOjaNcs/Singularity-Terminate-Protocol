@@ -4,11 +4,12 @@ using Configs;
 using Core.Game;
 using DamageableConfigs;
 using ECS.CommonComponents;
+using ECS.DamageableComponents;
 using ECS.ViewComponents;
 using Gameplay.View;
 using Scellecs.Morpeh;
+using UniRx;
 using UnityEngine;
-using ECS.DamageableComponents;
 
 namespace Gameplay.Items
 {
@@ -124,7 +125,8 @@ namespace Gameplay.Items
 
             _healthStash.Set(entity, new HealthComponent
             {
-                Current = config.Health,
+                Current = new ReactiveProperty<float>(config.Health),
+                Max = new ReactiveProperty<float>(config.Health),
             });
 
             ColliderConfig hitboxConfig = config.HitBox;

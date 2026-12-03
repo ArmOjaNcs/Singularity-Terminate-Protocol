@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Core.Services;
+using Core.Services.Upgrade;
 using DamageableConfigs;
 using ECS.WeaponSystems;
 using EnemyConfigs;
@@ -10,7 +11,6 @@ using Scellecs.Morpeh;
 using UnityEngine;
 using UpgradeConfigs;
 using Zenject;
-using Core.Services.Upgrade;
 
 namespace Core.Installers
 {

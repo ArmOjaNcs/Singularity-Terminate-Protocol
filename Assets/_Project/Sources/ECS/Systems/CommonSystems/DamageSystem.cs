@@ -80,19 +80,19 @@ namespace ECS.CommonSystems
 
                     float damageBeforeDefence = damage;
 
-                    damage *= 1f - defence / 100f;
+                    damage *= 1f - (defence / 100f);
 
                     blockedDamage = damageBeforeDefence - damage;
                 }
 
                 ref HealthComponent health = ref _healthStash.Get(request.Target);
 
-                float currentHealth = health.Current;
+                float currentHealth = health.Current.Value;
 
-                health.Current = Mathf.Max(0f, health.Current - damage);
-                float appliedDamage = currentHealth - health.Current;
+                health.Current.Value = Mathf.Max(0f, health.Current.Value - damage);
+                float appliedDamage = currentHealth - health.Current.Value;
 
-                if (currentHealth > 0f && health.Current <= 0f)
+                if (currentHealth > 0f && health.Current.Value <= 0f)
                     _deathStash.Set(request.Target, new DeathComponent());
 
                 CreateDamageStatistic(request, damage, blockedDamage, isCritical);

@@ -103,6 +103,7 @@ namespace ECS.DamageableItemSystems
                     {
                         Position = position.Position,
                         CreatureType = stats.CreatureType,
+                        IsDropRequired = true,
                     });
                 }
             }

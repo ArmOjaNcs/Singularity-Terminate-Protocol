@@ -55,6 +55,7 @@ namespace UI
             _chestColor = selectedChest.Color;
 
             var upgradeStates = _generator.GetChestUpgrades(_inventory, _rewardCount);
+
             _animator.PlaySequence(_config.Frames, _rewardCreditsAmount, upgradeStates, _chestColor);
         }
 

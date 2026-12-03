@@ -1,10 +1,12 @@
 using Scellecs.Morpeh;
+using UniRx;
 
 namespace ECS.CommonComponents
 {
     [System.Serializable]
     public struct HealthComponent : IComponent
     {
-        public float Current;
+        public ReactiveProperty<float> Current;
+        public ReactiveProperty<float> Max;
     }
 }

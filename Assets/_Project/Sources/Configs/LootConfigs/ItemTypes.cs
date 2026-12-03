@@ -1,5 +1,7 @@
 public enum ItemTypes
 {
-    ExperienceGem,
-    LootChest,
+    ExperienceGem = 0,
+    LootChest = 1,
+    MedKit = 2,
+    MoneyCase = 3,
 }

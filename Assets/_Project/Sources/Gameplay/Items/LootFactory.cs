@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using Core.Game;
 using DG.Tweening;
 using ECS.CommonComponents;
+using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ViewComponents;
 using Gameplay.View;
 using LootConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
-using ECS.PlayerComponents;
 
 namespace Gameplay.Items
 {
@@ -51,11 +51,12 @@ namespace Gameplay.Items
             InitializeConfigs();
         }
 
-        public void Create(CreatureType enemyType, Vector3 position)
+        public void Create(CreatureType enemyType, Vector3 position, bool isDropRequired = false)
         {
             var lootList = _dropDatabase.GetLootForEnemy(enemyType);
+            bool isItemCreated = false;
 
-            if (lootList == null)
+            if (lootList == null || lootList.Count == 0)
             {
                 Debug.LogWarning($"Не указаны предметы дропа с врага {enemyType}");
                 return;
@@ -69,6 +70,7 @@ namespace Gameplay.Items
                 if (loot.DropChance == 100)
                 {
                     CreateItem(loot, position);
+                    isItemCreated = true;
                     continue;
                 }
 
@@ -77,9 +79,13 @@ namespace Gameplay.Items
                 if (randomRoll < loot.DropChance)
                 {
                     CreateItem(loot, position);
+                    isItemCreated = true;
                     return;
                 }
             }
+
+            if (isDropRequired && isItemCreated == false)
+                CreateItem(lootList[0], position);
         }
 
         public void Release(EntityView view)
@@ -106,8 +112,8 @@ namespace Gameplay.Items
 
             _viewStash.Set(entity, new ItemViewComponent { View = itemObject });
 
-            if (item is LootExpDropItem expItem)
-                _addExperienceEvent.Set(entity, new AddExperienceEvent { Amount = expItem.AddExpAmount });
+            if (item is LootAddValueItem expItem)
+                _addExperienceEvent.Set(entity, new AddExperienceEvent { Amount = expItem.Amount });
 
             AnimateDrop(itemObject.transform);
         }

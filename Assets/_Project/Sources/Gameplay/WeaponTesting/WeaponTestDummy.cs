@@ -88,7 +88,7 @@ namespace Gameplay.WeaponTesting
 
                 _recoveryTimer = 0f;
                 deathStash.Remove(_entity);
-                _world.GetStash<HealthComponent>().Get(_entity).Current = _maxHealth;
+                _world.GetStash<HealthComponent>().Get(_entity).Current.Value = _maxHealth;
             }
 
             if (!_world.GetStash<KnockbackComponent>().Has(_entity))
@@ -119,7 +119,7 @@ namespace Gameplay.WeaponTesting
             ref StatsComponent stats = ref _world.GetStash<StatsComponent>().Get(_entity);
             stats.MaxHealth = _maxHealth;
             stats.Defence = _defence;
-            _world.GetStash<HealthComponent>().Get(_entity).Current = _maxHealth;
+            _world.GetStash<HealthComponent>().Get(_entity).Current.Value = _maxHealth;
             if (_world.GetStash<DeathComponent>().Has(_entity))
                 _world.GetStash<DeathComponent>().Remove(_entity);
         }

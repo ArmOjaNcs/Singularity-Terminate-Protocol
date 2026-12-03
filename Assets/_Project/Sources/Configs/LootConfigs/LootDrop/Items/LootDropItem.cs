@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace LootConfigs
 {
-    [CreateAssetMenu(fileName = "LootDropItem", menuName = "Game/Loot/Loot Drop Item")]
-    public class LootDropItem : ScriptableObject
+    public abstract class LootDropItem : ScriptableObject
     {
         public string Id;
 
