@@ -40,13 +40,13 @@ namespace ECS.WeaponSystems
         private Stash<CleanupRequest> _cleanupStash;
         private UnitTime _unitTime;
 
-        public World World { get; set; }
-
-        internal TurretDeploymentSystem(Transform container, NavigationGrid navigation)
+        public TurretDeploymentSystem(Transform container, NavigationGrid navigation)
         {
             _container = container;
             _navigation = navigation;
         }
+
+        public World World { get; set; }
 
         public void OnAwake()
         {

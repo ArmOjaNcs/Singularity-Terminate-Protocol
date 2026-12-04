@@ -18,21 +18,21 @@ MonoBehaviour:
   PoolCapacity: 2
   _rarityConfigs:
   - Type: 0
-    Color: {r: 0.22574759, g: 0.4016731, b: 0.8396226, a: 0}
+    Color: {r: 0.22574759, g: 0.4016731, b: 0.8396226, a: 1}
     DropChance: 70
     LuckImpact: 0
     MinCredits: 100
     MaxCredits: 200
     UpgradesCount: 1
   - Type: 1
-    Color: {r: 0.9339623, g: 0.16300285, b: 0.66702634, a: 0}
+    Color: {r: 0.9339623, g: 0.16300285, b: 0.66702634, a: 1}
     DropChance: 10
     LuckImpact: 50
     MinCredits: 300
     MaxCredits: 500
     UpgradesCount: 3
   - Type: 2
-    Color: {r: 0.9528302, g: 0.8145973, b: 0, a: 0}
+    Color: {r: 0.9528302, g: 0.8145973, b: 0, a: 1}
     DropChance: 1
     LuckImpact: 100
     MinCredits: 500

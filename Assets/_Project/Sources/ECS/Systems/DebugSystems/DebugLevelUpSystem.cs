@@ -1,7 +1,7 @@
+using ECS.DebugComponents;
 using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using Scellecs.Morpeh;
-using ECS.DebugComponents;
 
 namespace ECS.DebugSystems
 {
@@ -10,7 +10,7 @@ namespace ECS.DebugSystems
         private Filter _filter;
         private Stash<DebugLevelUpRequest> _requestStash;
         private Stash<PlayerExperienceComponent> _levelStash;
-        private Stash<LevelUpEvent> _levelUpStash;
+        private Stash<AddExperienceEvent> _addXpStash;
 
         public World World { get; set; }
 
@@ -24,7 +24,7 @@ namespace ECS.DebugSystems
 
             _requestStash = World.GetStash<DebugLevelUpRequest>();
             _levelStash = World.GetStash<PlayerExperienceComponent>();
-            _levelUpStash = World.GetStash<LevelUpEvent>();
+            _addXpStash = World.GetStash<AddExperienceEvent>();
         }
 
         public void OnUpdate(float deltaTime)
@@ -34,15 +34,13 @@ namespace ECS.DebugSystems
                 ref var request = ref _requestStash.Get(entity);
                 ref var level = ref _levelStash.Get(entity);
 
-                level.CurrentXP.Value = level.NextLevelXP.Value;
-                level.CurrentLevel.Value++;
+                int expToNextLevel = level.NextLevelXP.Value - level.CurrentXP.Value;
+                Entity addExperienceEntity = World.CreateEntity();
 
-                Entity levelUpEntity = World.CreateEntity();
-
-                _levelUpStash.Set(levelUpEntity, new LevelUpEvent
+                _addXpStash.Set(addExperienceEntity, new AddExperienceEvent
                 {
-                    NewLevel = level.CurrentLevel.Value,
-                    Owner = entity,
+                    Amount = expToNextLevel,
+                    LooterEntity = entity,
                 });
 
                 _requestStash.Remove(entity);

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using Gameplay.Items;
-using Gameplay.Navigation;
 using Scellecs.Morpeh;
 using UnityEngine;
 using Zenject;
@@ -17,20 +16,17 @@ namespace UI
         private LootFactory _lootFactory;
 
         [Inject]
-        public void Construct(World world)
+        public void Construct(World world, LootFactory lootFactory)
         {
             _world = world;
+            _lootFactory = lootFactory;
+
             _playerPositionFilter = _world.Filter
                 .With<PlayerTag>()
                 .With<PositionComponent>()
                 .Build();
 
             _positionStash = _world.GetStash<PositionComponent>();
-        }
-
-        public void Setup(LootFactory lootFactory)
-        {
-            _lootFactory = lootFactory;
         }
 
         public override void HandleClick()

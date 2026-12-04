@@ -6,10 +6,11 @@ using Gameplay.Spatial;
 using ProjectileConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
+using Zenject;
 
 namespace ECS.WeaponSystems
 {
-    internal sealed class WeaponCombatSystems
+    public sealed class WeaponCombatSystems
     {
         private readonly SpatialGrid _grid;
         private readonly ProjectileDatabase _database;
@@ -18,20 +19,26 @@ namespace ECS.WeaponSystems
         private readonly ProjectileViewport _viewport;
         private readonly SecondaryProjectileSpawner _secondaryProjectiles;
 
-        public ProjectileReleaseScheduler Releases { get; }
-
-        public WeaponCombatSystems(World world, ProjectileDatabase database, Transform container, SpatialGrid grid,
-            NavigationGrid navigation, ProjectileViewport viewport)
+        public WeaponCombatSystems(
+            World world,
+            ProjectileDatabase database,
+            ProjectileFactory factory,
+            SpatialGrid grid,
+            NavigationGrid navigation,
+            ProjectileViewport viewport,
+            [Inject(Id = "ProjectileContainer")] Transform container)
         {
             _grid = grid;
             _database = database;
             _container = container;
             _navigation = navigation;
             _viewport = viewport;
-            var factory = new ProjectileFactory(world, database, container, grid);
-            Releases = new ProjectileReleaseScheduler(world, factory);
             _secondaryProjectiles = new SecondaryProjectileSpawner(world, factory);
+
+            Releases = new ProjectileReleaseScheduler(world, factory);
         }
+
+        public ProjectileReleaseScheduler Releases { get; }
 
         public void AddAttacks(SystemsGroup systems)
         {
@@ -64,7 +71,6 @@ namespace ECS.WeaponSystems
             systems.AddSystem(new ProjectileLifeTimeSystem());
         }
 
-        // DamageSystem produces the effect requests consumed in this phase.
         public void AddHitEffects(SystemsGroup systems)
         {
             systems.AddSystem(new EffectSystem());

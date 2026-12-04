@@ -6,11 +6,11 @@ namespace Core.Game
     public sealed class BattlePause
     {
         private readonly World _world;
-        private readonly ViewPauseSystem _views;
+        private readonly ViewPause _views;
         private readonly BattleTime _battleTime;
         private bool _updatesWereEnabled;
 
-        public BattlePause(World world, ViewPauseSystem views, BattleTime battleTime)
+        public BattlePause(World world, ViewPause views, BattleTime battleTime)
         {
             _world = world;
             _views = views;

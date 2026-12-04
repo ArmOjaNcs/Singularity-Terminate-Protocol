@@ -1,28 +1,27 @@
-using System;
 using UnityEngine;
 
 namespace Gameplay.Spatial
 {
-    internal sealed class ProjectileViewport
+    public sealed class ProjectileViewport
     {
-        private readonly Func<Camera> _getCamera;
+        private readonly Camera _camera;
 
-        public ProjectileViewport(Func<Camera> getCamera)
+        public ProjectileViewport()
         {
-            _getCamera = getCamera;
+            _camera = Camera.main;
         }
 
         public bool TryGetBounds(out Rect bounds)
         {
             bounds = default;
-            Camera camera = _getCamera();
-            if (camera == null)
+
+            if (_camera == null)
                 return false;
 
-            Transform transform = camera.transform;
+            Transform transform = _camera.transform;
             float depth = Vector3.Dot(-transform.position, transform.forward);
-            Vector3 minimum = camera.ViewportToWorldPoint(new Vector3(0f, 0f, depth));
-            Vector3 maximum = camera.ViewportToWorldPoint(new Vector3(1f, 1f, depth));
+            Vector3 minimum = _camera.ViewportToWorldPoint(new Vector3(0f, 0f, depth));
+            Vector3 maximum = _camera.ViewportToWorldPoint(new Vector3(1f, 1f, depth));
             bounds = Rect.MinMaxRect(minimum.x, minimum.y, maximum.x, maximum.y);
             return true;
         }

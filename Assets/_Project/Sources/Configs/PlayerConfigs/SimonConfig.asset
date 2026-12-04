@@ -31,7 +31,7 @@ MonoBehaviour:
   Name: 
   Prefab: {fileID: 3883261473061946788, guid: 40ef8a3ab6175764f9bbbb77fc52942c, type: 3}
   Stats:
-    MaxHealth: 100000
+    MaxHealth: 100
     HealthRegeneration: 2
     Damage: 5
     Luck: 100

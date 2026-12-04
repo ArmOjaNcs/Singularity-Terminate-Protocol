@@ -10,6 +10,7 @@ using Gameplay.View;
 using LootConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
+using Zenject;
 
 namespace Gameplay.Items
 {
@@ -33,7 +34,7 @@ namespace Gameplay.Items
             World world,
             LootDropDatabase dropDatabase,
             LootDatabase lootDatabase,
-            Transform container)
+            [Inject(Id = "LootContainer")] Transform container)
         {
             _world = world;
 

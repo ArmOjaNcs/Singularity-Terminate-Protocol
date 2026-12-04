@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+
 using Core.Services;
 using DamageableConfigs;
 using ECS.BattleSystems;
@@ -9,7 +9,6 @@ using ECS.DamageableItemSystems;
 using ECS.DamageSystems;
 using ECS.DebugSystems;
 using ECS.EnemySystems;
-using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ProjectileSystems;
 using ECS.WeaponSystems;
@@ -19,13 +18,10 @@ using Gameplay.Items;
 using Gameplay.Navigation;
 using Gameplay.Player;
 using Gameplay.Spatial;
-using LootConfigs;
 using PlayerConfigs;
-using ProjectileConfigs;
+
 using Scellecs.Morpeh;
-using UI;
 using UnityEngine;
-using UpgradeConfigs;
 using Zenject;
 
 namespace Core.Game
@@ -34,23 +30,12 @@ namespace Core.Game
     {
         private PlayerConfig _playerConfig;
 
-        private ProjectileDatabase _projectileDatabase;
         private EnemyConfigsDatabase _enemyConfigsDatabase;
         private WavesSpawnConfig _wavesSpawnConfig;
-        private LootDropDatabase _lootDropDatabase;
-        private LootDatabase _lootDatabase;
         private DamageableItemsDatabase _damageableItemsDatabase;
-
-        private List<NewWeaponUpgradeConfig> _weaponConfigs;
-        private List<NewTurretUpgradeConfig> _turretConfigs;
 
         private Vector3 _playerSpawnPoint;
         private NavigationGrid _navigationGrid;
-
-        private Transform _projectileContainer;
-        private Transform _enemyContainer;
-        private Transform _lootContainer;
-        private Transform _damageableContainer;
 
         private World _world;
         private BattlePresentation _presentation;
@@ -62,7 +47,7 @@ namespace Core.Game
         private WeaponFactory _weaponFactory;
         private PlayerFactory _playerFactory;
         private EnemyFactory _enemyFactory;
-        private WeaponCombatSystems _weaponCombat;
+        private WeaponCombatSystems _weaponCombatSystems;
         private LootFactory _lootFactory;
         private DamageableItemsFactory _damageableItemsFactory;
 
@@ -71,122 +56,73 @@ namespace Core.Game
         private DamageableItemsSpawnSystem _damageableSpawnSystem;
         private BattleStatistics _battleStatistics;
         private float _maxBattleTime;
-        private LevelBar _levelBar;
-        private EquipPanel _equipPanel;
-        private AddChestDebugButton _addChestDebugButton;
         private UIService _uiService;
 
-        [Inject]
-        public void Construct(
+        public BattleStarter(
             World world,
             PlayerConfig playerConfig,
-            ProjectileDatabase projectileDatabase,
             EnemyConfigsDatabase enemyConfigsDatabase,
             WavesSpawnConfig wavesSpawnConfig,
             DamageableItemsDatabase damageableItemsDatabase,
-            LootDropDatabase lootDropDatabase,
-            LootDatabase lootDatabase,
+            UIService uiService,
+            PlayerFactory playerFactory,
+            WeaponFactory weaponFactory,
+            EnemyFactory enemyFactory,
+            LootFactory lootFactory,
+            DamageableItemsFactory damageableItemsFactory,
             Vector3 spawnPoint,
             NavigationGrid navigationGrid,
-            [Inject(Id = "ProjectileContainer")]
-            Transform projectileContainer,
-            [Inject(Id = "EnemyContainer")]
-            Transform enemyContainer,
-            [Inject(Id = "LootContainer")]
-            Transform lootContainer,
-            [Inject(Id = "DamageableContainer")]
-            Transform damageableContainer,
+            SpatialGrid spatialGrid,
             BattlePresentation presentation,
-            LevelBar levelBar,
-            EquipPanel equipPanel,
-            [InjectOptional] AddChestDebugButton addChestDebugButton,
-            UIService uiService,
             BattleStatistics battleStatistics,
+            WeaponCombatSystems weaponCombatSystems,
             BattleTime battleTime,
             BattlePause battlePause,
-            [Inject(Id = "MaxBattleTime")]
-            float maxBattleTime,
-            List<NewWeaponUpgradeConfig> weaponConfigs,
-            List<NewTurretUpgradeConfig> turretConfigs)
+            [Inject(Id = "MaxBattleTime")] float maxBattleTime)
         {
             _world = world;
             _playerConfig = playerConfig;
-            _projectileDatabase = projectileDatabase;
             _enemyConfigsDatabase = enemyConfigsDatabase;
             _wavesSpawnConfig = wavesSpawnConfig;
-            _lootDropDatabase = lootDropDatabase;
-            _lootDatabase = lootDatabase;
             _damageableItemsDatabase = damageableItemsDatabase;
 
             _playerSpawnPoint = spawnPoint;
             _navigationGrid = navigationGrid;
-            _projectileContainer = projectileContainer;
-            _enemyContainer = enemyContainer;
-            _lootContainer = lootContainer;
-            _damageableContainer = damageableContainer;
+            _spatialGrid = spatialGrid;
 
-            _levelBar = levelBar;
-            _equipPanel = equipPanel;
-
-            _addChestDebugButton = addChestDebugButton;
-            _presentation = presentation;
             _uiService = uiService;
+
+            _playerFactory = playerFactory;
+            _weaponFactory = weaponFactory;
+            _enemyFactory = enemyFactory;
+            _lootFactory = lootFactory;
+            _damageableItemsFactory = damageableItemsFactory;
+
+            _presentation = presentation;
             _battleStatistics = battleStatistics;
             _battleTime = battleTime;
             _battlePause = battlePause;
+            _weaponCombatSystems = weaponCombatSystems;
 
             _maxBattleTime = maxBattleTime;
-
-            _weaponConfigs = weaponConfigs;
-            _turretConfigs = turretConfigs;
 
             Initialize();
         }
 
+        public void Dispose()
+        {
+            if (_gameplaySystems != null)
+            {
+                _battlePause.Resume();
+                _world.RemoveSystemsGroup(_gameplaySystems);
+                _gameplaySystems = null;
+            }
+        }
+
         private void Initialize()
         {
-            CreateSpatialGrid();
-            CreateFactories();
             CreateSystems();
             CreatePlayer();
-            SetUI();
-        }
-
-        private void CreateSpatialGrid()
-        {
-            _spatialGrid = new SpatialGrid(SpatialGrid.DefaultCellSize);
-        }
-
-        private void CreateFactories()
-        {
-            _weaponFactory = new WeaponFactory(_world, _projectileDatabase);
-
-            _playerFactory = new PlayerFactory(
-                _world,
-                _weaponFactory,
-                _weaponConfigs,
-                _turretConfigs);
-
-            _enemyFactory = new EnemyFactory(
-                _world,
-                _weaponFactory,
-                _enemyConfigsDatabase,
-                _enemyContainer);
-
-            _lootFactory = new LootFactory(_world, _lootDropDatabase, _lootDatabase, _lootContainer);
-
-            _weaponCombat = new WeaponCombatSystems(
-                _world,
-                _projectileDatabase,
-                _projectileContainer,
-                _spatialGrid,
-                _navigationGrid,
-                new ProjectileViewport(() => Camera.main));
-
-            _damageableItemsFactory = new DamageableItemsFactory(
-                _world,
-                _damageableItemsDatabase,
-                _damageableContainer);
         }
 
         private void CreateSystems()
@@ -223,14 +159,14 @@ namespace Core.Game
 
         private void AddAttackSystems()
         {
-            _weaponCombat.AddAttacks(_gameplaySystems);
+            _weaponCombatSystems.AddAttacks(_gameplaySystems);
             _gameplaySystems.AddSystem(new EnemyAttackAnimationSystem());
         }
 
         private void AddProjectileSystems()
         {
-            _weaponCombat.AddProjectileMotion(_gameplaySystems);
-            _weaponCombat.AddProjectileHits(_gameplaySystems);
+            _weaponCombatSystems.AddProjectileMotion(_gameplaySystems);
+            _weaponCombatSystems.AddProjectileHits(_gameplaySystems);
         }
 
         private void AddCombatSystems()
@@ -240,7 +176,7 @@ namespace Core.Game
             _gameplaySystems.AddSystem(new DamageSystem());
             _gameplaySystems.AddSystem(new ColorRuntimeSystem());
             _gameplaySystems.AddSystem(new TraumaStatusSystem());
-            _weaponCombat.AddHitEffects(_gameplaySystems);
+            _weaponCombatSystems.AddHitEffects(_gameplaySystems);
             _gameplaySystems.AddSystem(new KnockbackSystem(_navigationGrid));
             _gameplaySystems.AddSystem(new TwistStatusSystem());
         }
@@ -304,46 +240,11 @@ namespace Core.Game
         private void CreatePlayer()
         {
             GameObject player = _playerFactory.Create(_playerConfig, _playerSpawnPoint);
+
             if (player == null)
                 throw new InvalidOperationException("The battle could not create the configured player.");
 
             _presentation.BindPlayer(player, _world);
-        }
-
-        private void SetUI()
-        {
-            Entity playerEntity = _presentation.PlayerEntity;
-
-            var xpStash = _world.GetStash<PlayerExperienceComponent>();
-            var inventoryStash = _world.GetStash<PlayerInventoryComponent>();
-
-            if (xpStash.Has(playerEntity))
-            {
-                PlayerExperienceComponent xpComponent =
-                    xpStash.Get(playerEntity);
-
-                _levelBar.Setup(xpComponent);
-            }
-
-            if (inventoryStash.Has(playerEntity))
-            {
-                PlayerInventoryComponent inventoryComponent = inventoryStash.Get(playerEntity);
-
-                _equipPanel.Setup(inventoryComponent);
-            }
-
-            if (_addChestDebugButton != null)
-                _addChestDebugButton.Setup(_lootFactory);
-        }
-
-        public void Dispose()
-        {
-            if (_gameplaySystems != null)
-            {
-                _battlePause.Resume();
-                _world.RemoveSystemsGroup(_gameplaySystems);
-                _gameplaySystems = null;
-            }
         }
     }
 }

@@ -284,16 +284,17 @@ namespace Gameplay.WeaponTesting
 
         private void SetupTestSystems()
         {
-            SpatialGrid grid = new SpatialGrid(SpatialGrid.DefaultCellSize);
+            SpatialGrid grid = new SpatialGrid();
             Gameplay.Navigation.NavigationGrid navigationGrid =
                 FindObjectOfType<Gameplay.Navigation.NavigationGrid>();
             var weaponCombat = new WeaponCombatSystems(
                 _world,
                 _projectileDatabase,
-                _projectileContainer,
+                new ProjectileFactory(_world, _projectileDatabase, _projectileContainer, grid),
                 grid,
                 navigationGrid,
-                new ProjectileViewport(() => Camera.main));
+                new ProjectileViewport(),
+                _projectileContainer);
             _releases = weaponCombat.Releases;
 
             _testSystems = _world.CreateSystemsGroup();

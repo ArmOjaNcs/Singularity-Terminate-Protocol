@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using ECS.CommonComponents;
 using ECS.PlayerComponents;
 using ECS.PlayerSystems;
 using ECS.ViewComponents;
@@ -7,6 +9,7 @@ using Gameplay.Creatures;
 using Gameplay.View;
 using PlayerConfigs;
 using Scellecs.Morpeh;
+using UI;
 using UniRx;
 using UnityEngine;
 using UpgradeConfigs;
@@ -23,6 +26,7 @@ namespace Gameplay.Player
 
         private readonly Stash<PlayerTag> _playerTagStash;
         private readonly Stash<PlayerStatsComponent> _playerStatsStash;
+        private readonly Stash<HealthComponent> _healthStash;
         private readonly Stash<PlayerInputComponent> _inputStash;
         private readonly Stash<PlayerExperienceComponent> _xpStash;
         private readonly Stash<LooterComponent> _looterStash;
@@ -48,6 +52,7 @@ namespace Gameplay.Player
 
             _playerTagStash = world.GetStash<PlayerTag>();
             _playerStatsStash = world.GetStash<PlayerStatsComponent>();
+            _healthStash = world.GetStash<HealthComponent>();
             _inputStash = world.GetStash<PlayerInputComponent>();
             _xpStash = world.GetStash<PlayerExperienceComponent>();
             _looterStash = world.GetStash<LooterComponent>();
@@ -82,9 +87,21 @@ namespace Gameplay.Player
                 return null;
             }
 
+            SetupHealthBar(playerObject, entity);
+
             _creatureFactory.CreateWeapons(entity, config);
 
             return playerObject;
+        }
+
+        private void SetupHealthBar(GameObject player, Entity entity)
+        {
+            HealthBar healthBar = player.GetComponentInChildren<HealthBar>();
+
+            if (healthBar == null)
+                throw new ArgumentNullException("Не найдена полоска здоровья для персонажа");
+
+            healthBar.Setup(_healthStash.Get(entity));
         }
 
         private void CreatePlayerComponents(
@@ -158,7 +175,7 @@ namespace Gameplay.Player
 
         private GameObject CreateView(Entity entity, PlayerConfig config, Vector3 position)
         {
-            GameObject playerObject = Object.Instantiate(config.Prefab);
+            GameObject playerObject = UnityEngine.Object.Instantiate(config.Prefab);
             playerObject.transform.position = position;
 
             AnimatedCreature view =
@@ -166,7 +183,7 @@ namespace Gameplay.Player
 
             if (view == null)
             {
-                Object.Destroy(playerObject);
+                UnityEngine.Object.Destroy(playerObject);
                 return null;
             }
 

@@ -43,12 +43,10 @@ namespace ECS.PlayerSystems
 
                     experience.CurrentXP.Value += addXp;
 
-                    while (experience.NextLevelXP.Value > 0 &&
-                           experience.CurrentXP.Value >= experience.NextLevelXP.Value)
+                    while (experience.NextLevelXP.Value > 0 && experience.CurrentXP.Value >= experience.NextLevelXP.Value)
                     {
                         experience.CurrentXP.Value -= experience.NextLevelXP.Value;
-                        experience.NextLevelXP.Value = Mathf.RoundToInt(
-                            experience.NextLevelXP.Value * LevelExperienceGrowth);
+                        experience.NextLevelXP.Value = Mathf.RoundToInt(experience.NextLevelXP.Value * LevelExperienceGrowth);
                         experience.CurrentLevel.Value++;
 
                         _levelUpStash.Set(World.CreateEntity(), new LevelUpEvent

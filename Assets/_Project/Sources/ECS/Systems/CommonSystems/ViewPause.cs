@@ -5,14 +5,14 @@ using Scellecs.Morpeh;
 
 namespace ECS.CommonSystems
 {
-    public sealed class ViewPauseSystem
+    public sealed class ViewPause
     {
         private readonly Filter _views;
         private readonly Filter _projectiles;
         private readonly Stash<ViewComponent> _viewStash;
         private readonly Stash<ProjectileViewComponent> _projectileViewStash;
 
-        public ViewPauseSystem(World world)
+        public ViewPause(World world)
         {
             _views = world.Filter.With<ViewComponent>().Build();
             _projectiles = world.Filter.With<ProjectileViewComponent>().Build();

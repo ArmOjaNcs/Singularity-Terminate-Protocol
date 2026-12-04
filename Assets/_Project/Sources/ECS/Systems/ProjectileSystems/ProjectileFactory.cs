@@ -10,6 +10,7 @@ using Gameplay.View;
 using ProjectileConfigs;
 using Scellecs.Morpeh;
 using UnityEngine;
+using Zenject;
 
 namespace ECS.ProjectileSystems
 {
@@ -27,7 +28,11 @@ namespace ECS.ProjectileSystems
         private readonly Stash<ProjectileHitComponent> _projectileHitStash;
         private readonly Stash<ProjectileViewComponent> _projectileViewStash;
 
-        public ProjectileFactory(World world, ProjectileDatabase database, Transform container, SpatialGrid grid)
+        public ProjectileFactory(
+            World world,
+            ProjectileDatabase database,
+            [Inject(Id = "ProjectileContainer")] Transform container,
+            SpatialGrid grid)
         {
             _world = world;
             _container = container;

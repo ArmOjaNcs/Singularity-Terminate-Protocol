@@ -1,9 +1,16 @@
+using System;
 using Cinemachine;
 using Core.Game;
 using ECS.CommonComponents;
 using ECS.CommonSystems;
+using ECS.ProjectileSystems;
+using ECS.WeaponSystems;
 using EnemyConfigs;
+using Gameplay.Enemy;
+using Gameplay.Items;
 using Gameplay.Navigation;
+using Gameplay.Player;
+using Gameplay.Spatial;
 using PlayerConfigs;
 using UnityEngine;
 using Zenject;
@@ -36,11 +43,29 @@ namespace Core.Installers
         public override void InstallBindings()
         {
             BindInstances();
+            BindFactories();
+            BindBattle();
+        }
 
+        private void BindFactories()
+        {
+            Container.Bind<WeaponFactory>().AsSingle();
+            Container.Bind<PlayerFactory>().AsSingle();
+            Container.Bind<EnemyFactory>().AsSingle();
+            Container.Bind<LootFactory>().AsSingle();
+            Container.Bind<DamageableItemsFactory>().AsSingle();
+            Container.Bind<ProjectileFactory>().AsSingle();
+        }
+
+        private void BindBattle()
+        {
             Container.Bind<float>().WithId("MaxBattleTime").FromInstance(_maxBattleTime);
+            Container.Bind<SpatialGrid>().AsSingle();
+            Container.Bind<ProjectileViewport>().AsSingle();
+            Container.Bind<WeaponCombatSystems>().AsSingle();
             Container.Bind<BattleStatistics>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<BattleTime>().AsSingle();
-            Container.Bind<ViewPauseSystem>().AsSingle();
+            Container.Bind<ViewPause>().AsSingle();
             Container.Bind<BattlePause>().AsSingle();
             Container.Bind<BattlePresentation>().AsSingle();
             Container.BindInterfacesAndSelfTo<BattleStarter>().AsSingle().NonLazy();

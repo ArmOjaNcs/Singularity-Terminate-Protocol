@@ -8,6 +8,7 @@ using Gameplay.Creatures;
 using Scellecs.Morpeh;
 using UnityEngine;
 using ECS.CommonComponents;
+using Zenject;
 
 namespace Gameplay.Enemy
 {
@@ -33,7 +34,7 @@ namespace Gameplay.Enemy
             World world,
             WeaponFactory weaponFactory,
             EnemyConfigsDatabase database,
-            Transform container)
+            [Inject(Id = "EnemyContainer")] Transform container)
         {
             _world = world;
             _creatureFactory = new CreatureFactory(world, weaponFactory);

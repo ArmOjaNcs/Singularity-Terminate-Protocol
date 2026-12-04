@@ -6,22 +6,22 @@ namespace Gameplay.Spatial
 {
     public sealed class SpatialGrid
     {
-        internal const float DefaultCellSize = 0.5f;
+        private const float DefaultCellSize = 0.5f;
 
-        private readonly float _cellSize;
         private readonly float _inverseCellSize;
 
         private readonly Dictionary<int, List<Entity>> _cells =
             new Dictionary<int, List<Entity>>();
 
-        public SpatialGrid(float cellSize)
+        public SpatialGrid(float cellSize = DefaultCellSize)
         {
             if (cellSize <= 0f)
+            {
                 throw new System.ArgumentOutOfRangeException(
                     nameof(cellSize),
                     "Cell size must be greater than zero.");
+            }
 
-            _cellSize = cellSize;
             _inverseCellSize = 1f / cellSize;
         }
 

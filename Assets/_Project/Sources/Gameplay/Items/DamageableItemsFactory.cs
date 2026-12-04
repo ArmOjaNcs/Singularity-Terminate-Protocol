@@ -10,6 +10,7 @@ using Gameplay.View;
 using Scellecs.Morpeh;
 using UniRx;
 using UnityEngine;
+using Zenject;
 
 namespace Gameplay.Items
 {
@@ -30,7 +31,7 @@ namespace Gameplay.Items
         public DamageableItemsFactory(
             World world,
             DamageableItemsDatabase damageableItemsDatabase,
-            Transform container)
+            [Inject(Id = "DamageableContainer")] Transform container)
         {
             _world = world;
             _container = container;

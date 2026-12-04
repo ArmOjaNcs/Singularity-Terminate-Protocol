@@ -1,7 +1,7 @@
+using ECS.DebugComponents;
 using ECS.PlayerComponents;
 using Scellecs.Morpeh;
 using Zenject;
-using ECS.DebugComponents;
 
 namespace UI
 {
